@@ -36,7 +36,7 @@ const DEFAULT_COURSES = [
   {
     title: "React JS Full Stack Development",
     description: "Build modern full-stack web applications using React, Redux Toolkit, Node.js, Express, and MongoDB.",
-    instructor: "Mohan",
+    instructor: "Hema Sundar",
     category: "Web Dev",
     duration: "3 Months",
     level: "Intermediate",
@@ -96,7 +96,7 @@ const DEFAULT_COURSES = [
   {
     title: "Flutter Mobile Apps",
     description: "Build beautiful cross-platform mobile apps for iOS and Android using Flutter, Dart, and Firebase.",
-    instructor: "Mohan",
+    instructor: "Hema Sundar",
     category: "Mobile Dev",
     duration: "3 Months",
     level: "Intermediate",

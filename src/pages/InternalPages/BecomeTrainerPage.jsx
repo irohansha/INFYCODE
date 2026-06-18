@@ -8,7 +8,7 @@ import gayathriImg from '../../assets/trainers/gayathri_v2.jpg';
 import karthishaImg from '../../assets/trainers/karthisha_v2.jpg';
 import abhinayaImg from '../../assets/trainers/abhinaya.jpg';
 import nagaharshaImg from '../../assets/trainers/nagaharsha_v2.jpg';
-import mohanImg from '../../assets/trainers/mohan.jpg';
+import hemaSunderImg from '../../assets/trainers/hemasunder.jpg';
 import rohanImg from '../../assets/trainers/rohan.jpg';
 
 const BecomeTrainerPage = () => {
@@ -145,11 +145,11 @@ const BecomeTrainerPage = () => {
               img: karthishaImg
             },
             {
-              name: "Mohan",
+              name: "Hema Sundar",
               role: "Cloud Solutions Associate",
               exp: "1.5 Years Experience",
               bio: "",
-              img: mohanImg
+              img: hemaSunderImg
             },
             {
               name: "Nagaharsha",
