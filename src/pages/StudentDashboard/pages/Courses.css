@@ -3,10 +3,9 @@
    ============================================================ */
 
 .enroll-page {
-  padding: 40px;
-  background: #f8fafc;
-  /* Minimal light background */
-  min-height: 100vh;
+  padding: 24px;
+  background: transparent;
+  min-height: auto;
   animation: fadeIn 0.5s ease-out;
 }
 
@@ -66,7 +65,7 @@
 /* ── CARD GRID ── */
 .enroll-cards-wrapper {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 32px 24px;
   width: 100%;
   padding: 16px 0;
@@ -340,19 +339,9 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1280px) {
-  .enroll-cards-wrapper {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 @media (max-width: 1024px) {
-  .enroll-cards-wrapper {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .enroll-page {
-    padding: 24px;
+    padding: 16px;
   }
 }
 
