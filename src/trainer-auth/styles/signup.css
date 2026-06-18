@@ -2,35 +2,35 @@
 
 /* Signup-only tweaks: tighter to fit 5 fields (name, email, phone, password, confirm) */
 .signup-form-section {
-  padding: 32px 52px;
+  padding: 36px 52px;
 }
 .signup-form-section .auth-header {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 .signup-form-section .auth-header h1 {
-  font-size: 25px;
+  font-size: 26px;
 }
 .signup-form {
-  gap: 13px;
+  gap: 14px;
 }
 .signup-form .form-group {
-  gap: 5px;
+  gap: 6px;
 }
 .signup-form .form-group label {
   font-size: 12.5px;
 }
 .signup-form .input-wrapper input {
-  padding: 11px 14px 11px 44px;
+  padding: 12px 14px 12px 44px;
   font-size: 14px;
 }
 .signup-form .submit-btn {
-  height: 46px;
-  margin-top: 2px;
+  height: 48px;
+  margin-top: 4px;
 }
 .signup-form-section .auth-footer {
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 @media (max-width: 900px) {
   .signup-form-section { padding: 28px 20px; }
-}
+}

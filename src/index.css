@@ -33,6 +33,8 @@
 html {
   overflow-x: hidden;
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -44,6 +46,15 @@ body {
   color: var(--text-main);
   background-color: #f1f5f9;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
 }
 
 h1,
@@ -89,6 +100,60 @@ small,
 
 #root {
   min-height: 100vh;
+}
+
+.surface-skeleton-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+}
+
+.surface-skeleton-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  transform: translateX(-100%);
+  animation: skeletonSweep 1.35s ease-in-out infinite;
+}
+
+.surface-skeleton-media {
+  height: 190px;
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+}
+
+.surface-skeleton-body {
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.surface-skeleton-line {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+}
+
+.surface-skeleton-line.title {
+  width: 72%;
+  height: 18px;
+}
+
+.surface-skeleton-line.short {
+  width: 40%;
+}
+
+.surface-skeleton-line.medium {
+  width: 58%;
+}
+
+@keyframes skeletonSweep {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* Layout */
@@ -618,7 +683,7 @@ small,
 
 .btn-primary:hover {
   background: var(--primary-hover);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -644,7 +709,7 @@ small,
 
 .btn-success:hover {
   background: #059669;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 
@@ -916,6 +981,19 @@ small,
   text-decoration: none;
 }
 
+@media (min-width: 769px) {
+  .modern-back-btn,
+  .lp-back,
+  [class*="back-btn"] {
+    display: none !important;
+  }
+}
+
+body.mobile-nav-open .modern-back-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .modern-back-btn:hover {
   background: rgba(255, 255, 255, 0.2);
   transform: translateY(-3px);
@@ -925,4 +1003,26 @@ small,
 
 .modern-back-btn svg {
   stroke-width: 3px;
+}
+
+@media (max-width: 768px) {
+  .modern-back-btn {
+    top: 88px;
+    left: 14px;
+    min-height: 42px;
+    padding: 10px 16px;
+    gap: 8px;
+    font-size: 13px;
+    border-radius: 999px;
+    z-index: 100;
+  }
+}
+
+@media (max-width: 480px) {
+  .modern-back-btn {
+    top: 84px;
+    left: 12px;
+    padding: 9px 14px;
+    font-size: 12px;
+  }
 }

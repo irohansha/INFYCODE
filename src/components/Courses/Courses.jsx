@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCourseContext } from "../../context/CourseContext";
 import { motion } from "framer-motion";
-import { Search, Filter, Star, StarHalf, Clock, Users, ArrowRight, Eye, Calendar, User as UserIcon } from "lucide-react";
+import { Search, Star, StarHalf, Clock, Eye, Calendar, User as UserIcon, ArrowRight } from "lucide-react";
 import { getCourseImage } from "../../utils/courseUtils";
 import "./Courses.css";
 import bgImage from "../../assets/course/bg.jpg";
@@ -35,12 +35,79 @@ const statusColors = {
   "SUCCESS": { bg: "rgba(244, 63, 94, 0.12)", color: "#f43f5e" },
 };
 
+const CourseSkeletonCard = () => (
+  <div className="surface-skeleton-card course-card-skeleton" aria-hidden="true">
+    <div className="surface-skeleton-media" />
+    <div className="surface-skeleton-body">
+      <div className="surface-skeleton-line short" />
+      <div className="surface-skeleton-line title" />
+      <div className="surface-skeleton-line" />
+      <div className="surface-skeleton-line medium" />
+      <div className="surface-skeleton-line short" />
+    </div>
+  </div>
+);
+
 
 const Courses = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const { publishedCourses } = useCourseContext();
+  const { publishedCourses, loadingCourses, coursesError } = useCourseContext();
+
+  const handleSearchSubmit = () => {
+    const lower = searchTerm.toLowerCase();
+
+    if (
+      lower.includes("web") ||
+      lower.includes("mern") ||
+      lower.includes("mernstack") ||
+      lower.includes("react") ||
+      lower.includes("frontend") ||
+      lower.includes("backend") ||
+      lower.includes("fullstack")
+    ) {
+      setActiveCategory("Web Dev");
+    } else if (
+      lower.includes("python") ||
+      lower.includes("django") ||
+      lower.includes("flask")
+    ) {
+      setActiveCategory("Python");
+    } else if (
+      lower.includes("java") ||
+      lower.includes("spring")
+    ) {
+      setActiveCategory("Java");
+    } else if (
+      lower.includes("ai") ||
+      lower.includes("data") ||
+      lower.includes("machine") ||
+      lower.includes("ml") ||
+      lower.includes("deep")
+    ) {
+      setActiveCategory("AI & Data");
+    } else if (
+      lower.includes("cloud") ||
+      lower.includes("aws") ||
+      lower.includes("azure")
+    ) {
+      setActiveCategory("Cloud");
+    } else if (
+      lower.includes("cyber") ||
+      lower.includes("security") ||
+      lower.includes("hacking")
+    ) {
+      setActiveCategory("Cybersecurity");
+    } else if (!lower.trim()) {
+      setActiveCategory("All");
+    }
+
+    const section = document.querySelector(".catalog-grid");
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const handleEnroll = () => {
     const userStr = localStorage.getItem("loggedUser");
@@ -100,68 +167,15 @@ const Courses = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
-                    const lower = searchTerm.toLowerCase();
-
-                    if (
-                      lower.includes("web") ||
-                      lower.includes("mern") ||
-                      lower.includes("mernstack") ||
-                      lower.includes("react") ||
-                      lower.includes("frontend") ||
-                      lower.includes("backend") ||
-                      lower.includes("fullstack")
-                    ) {
-                      setActiveCategory("Web Dev");
-                    }
-                    else if (
-                      lower.includes("python") ||
-                      lower.includes("django") ||
-                      lower.includes("flask")
-                    ) {
-                      setActiveCategory("Python");
-                    }
-                    else if (
-                      lower.includes("java") ||
-                      lower.includes("spring")
-                    ) {
-                      setActiveCategory("Java");
-                    }
-                    else if (
-                      lower.includes("ai") ||
-                      lower.includes("data") ||
-                      lower.includes("machine") ||
-                      lower.includes("ml") ||
-                      lower.includes("deep")
-                    ) {
-                      setActiveCategory("AI & Data");
-                    }
-                    else if (
-                      lower.includes("cloud") ||
-                      lower.includes("aws") ||
-                      lower.includes("azure")
-                    ) {
-                      setActiveCategory("Cloud");
-                    }
-                    else if (
-                      lower.includes("cyber") ||
-                      lower.includes("security") ||
-                      lower.includes("hacking")
-                    ) {
-                      setActiveCategory("Cybersecurity");
-                    }
-                    else {
-                      setActiveCategory("All");
-                    }
-
-                    // scroll to courses
-                    const section = document.querySelector(".catalog-grid");
-                    if (section) {
-                      section.scrollIntoView({ behavior: "smooth" });
-                    }
+                    handleSearchSubmit();
                   }
                 }}
               />
               <div className="search-divider" />
+              <button type="button" className="search-submit-btn" onClick={handleSearchSubmit}>
+                Search
+                <ArrowRight size={16} />
+              </button>
             </div>
           </motion.div>
         </div>
@@ -183,9 +197,26 @@ const Courses = () => {
           </div>
         </div>
 
+        <div className="catalog-toolbar">
+          <div>
+            <p className="catalog-eyebrow">Course catalog</p>
+            <h2 className="catalog-title">{filtered.length} courses matched your path</h2>
+          </div>
+          <p className="catalog-copy">Explore curated learning paths, practical delivery, and trainer-led sessions with a cleaner mobile flow.</p>
+        </div>
+
         {/* Courses Grid */}
         <div className="catalog-grid">
-          {filtered.length > 0 ? (
+          {loadingCourses ? (
+            Array.from({ length: 6 }).map((_, index) => (
+              <CourseSkeletonCard key={`course-skeleton-${index}`} />
+            ))
+          ) : coursesError ? (
+            <div className="no-results">
+              <h3>Course catalog unavailable</h3>
+              <p>{coursesError}</p>
+            </div>
+          ) : filtered.length > 0 ? (
             filtered.map((course, i) => {
               const sc = statusColors[course.badge] || statusColors["NEW"];
 
@@ -210,7 +241,7 @@ const Courses = () => {
                 >
                   {/* Image Banner */}
                   <div className="card-img-banner">
-                    <img src={getCourseImage(course)} alt={course.title} />
+                    <img src={getCourseImage(course)} alt={course.title} loading="lazy" decoding="async" />
                   </div>
 
                   <div className="card-content-modern">
@@ -259,8 +290,8 @@ const Courses = () => {
                           title="View Course Details"
                         >
                           <Eye size={20} />
+                          <span>View details</span>
                         </button>
-                        <span className="action-label">Overview</span>
                       </div>
                     </div>
                   </div>
@@ -280,4 +311,3 @@ const Courses = () => {
 };
 
 export default Courses;
-

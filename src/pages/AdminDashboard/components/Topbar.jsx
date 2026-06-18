@@ -80,7 +80,7 @@ const PAGE_META = {
   reports: { title: 'Reports & Logs', sub: 'System performance and data export' },
 };
 
-const Topbar = () => {
+const Topbar = ({ onToggleSidebar }) => {
   const { notifications, markNotificationRead } = useAdmin();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const userName = user.fullname || user.fullName || 'Admin';
@@ -169,6 +169,14 @@ const Topbar = () => {
 
       {/* ── Brand / Logo ── */}
       <div className="adm-brand-section-tb">
+        <button
+          type="button"
+          className="admin-sidebar-toggle"
+          onClick={onToggleSidebar}
+          aria-label="Open admin navigation"
+        >
+          <MenuToggleIcon />
+        </button>
         <div
           className="brand-wrapper"
           onClick={() => setShowLogoutModal(true)}

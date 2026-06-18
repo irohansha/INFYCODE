@@ -33,6 +33,15 @@
   animation: contentFade 0.6s ease-out;
 }
 
+.student-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  border: none;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+}
+
 .dashboard-content.course-view {
   padding: 0;
   overflow-y: hidden;
@@ -73,6 +82,16 @@
 /* ================= RESPONSIVE ================= */
 
 @media (max-width: 768px) {
+  .student-dashboard-layout {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .main-content-wrapper {
+    min-height: 100svh;
+    height: auto;
+  }
+
   .dashboard-content {
     padding: 1rem;
   }

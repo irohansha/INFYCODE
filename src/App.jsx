@@ -10,13 +10,6 @@ import { ArrowUp } from "lucide-react";
 import { AdminProvider } from "./context/AdminContext";
 import { CourseProvider } from "./context/CourseContext";
 
-import {
-  getAllCourses,
-  updateCourse,
-  deleteCourse,
-  toggleCourseLike,
-} from "./services/api";
-
 import "./App.css";
 
 // ─── Always-loaded homepage components (above the fold) ─────────────────────
@@ -72,6 +65,7 @@ const MentorshipPage = lazy(() => import("./pages/Features/MentorshipPage"));
 const PracticalLearningPage = lazy(() => import("./pages/Features/PracticalLearningPage"));
 const SkillEvaluationPage = lazy(() => import("./pages/Features/SkillEvaluationPage"));
 const CareerPreparationPage = lazy(() => import("./pages/Features/CareerPreparationPage"));
+const LaunchEventPage = lazy(() => import("./pages/LaunchEvent/LaunchEvent"));
 
 // ─── Lazy-loaded — Other ─────────────────────────────────────────────────────
 const BatchCreation = lazy(() => import("./pages/AdminDashboard/pages/BatchCreation"));
@@ -79,9 +73,24 @@ const BatchCreation = lazy(() => import("./pages/AdminDashboard/pages/BatchCreat
 // ─── Page-level Suspense fallback ────────────────────────────────────────────
 function PageLoader() {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f8fafc" }}>
-      <div style={{ width: 48, height: 48, border: "4px solid #e2e8f0", borderTop: "4px solid #2563eb", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    <div className="page-skeleton-loader" aria-label="Loading page">
+      <div className="page-skeleton-shell">
+        <div className="page-skeleton-nav" />
+        <div className="page-skeleton-hero" />
+        <div className="page-skeleton-grid">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={`page-skeleton-card-${index}`} className="surface-skeleton-card page-skeleton-card" aria-hidden="true">
+              <div className="surface-skeleton-media" />
+              <div className="surface-skeleton-body">
+                <div className="surface-skeleton-line short" />
+                <div className="surface-skeleton-line title" />
+                <div className="surface-skeleton-line" />
+                <div className="surface-skeleton-line medium" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -107,6 +116,8 @@ function WhatsAppFloat() {
       aria-label="Chat on WhatsApp"
     >
       <div className="whatsapp-content">
+        <span className="whatsapp-orbit whatsapp-orbit-one" aria-hidden="true" />
+        <span className="whatsapp-orbit whatsapp-orbit-two" aria-hidden="true" />
         <FaWhatsapp size={22} className="whatsapp-icon" />
         <span className="whatsapp-text">Chat with Us</span>
       </div>
@@ -129,24 +140,51 @@ function HomePage() {
   const [showFloaters, setShowFloaters] = useState(true);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
+    let scrollTimeoutId;
+    let footerObserver;
+    let footerVisible = false;
 
-      // Get the height of the first section (Hero) to set the threshold
-      const threshold = window.innerHeight * 0.8; // Hide when 80% through the first section
-
-      // Show ONLY on the first section and hide immediately after
-      if (scrollY < threshold) {
-        setShowFloaters(true);
-      } else {
-        setShowFloaters(false);
-      }
+    const syncFloaters = (visible) => {
+      setShowFloaters(visible && !footerVisible);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // Initialize on mount
+    const handleScroll = () => {
+      setShowFloaters(false);
 
-    return () => window.removeEventListener("scroll", handleScroll);
+      if (scrollTimeoutId) {
+        window.clearTimeout(scrollTimeoutId);
+      }
+
+      scrollTimeoutId = window.setTimeout(() => {
+        syncFloaters(true);
+      }, 180);
+    };
+
+    const footerTarget = document.getElementById("footer-trigger-zone");
+    if (footerTarget) {
+      footerObserver = new IntersectionObserver(
+        ([entry]) => {
+          footerVisible = entry.isIntersecting;
+          syncFloaters(true);
+        },
+        { threshold: 0.08 },
+      );
+
+      footerObserver.observe(footerTarget);
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    syncFloaters(true);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollTimeoutId) {
+        window.clearTimeout(scrollTimeoutId);
+      }
+      if (footerObserver) {
+        footerObserver.disconnect();
+      }
+    };
   }, []);
 
   return (
@@ -167,13 +205,11 @@ function HomePage() {
           className="floating-buttons-container"
           initial={{ opacity: 0, y: 20 }}
           animate={{
-            y: [0, -6, 0],
             opacity: showFloaters ? 1 : 0,
             pointerEvents: showFloaters ? "auto" : "none"
           }}
           exit={{ opacity: 0, y: 20 }}
           transition={{
-            y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
             opacity: { duration: 0.3 }
           }}
         >
@@ -204,7 +240,7 @@ function ProtectedRoute({ children, allowedRoles }) {
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
-function Layout({ courses, setCourses, onToggleLike, onUpdateCourse, onDeleteCourse }) {
+function Layout() {
   const location = useLocation();
 
   const hideNavbar =
@@ -266,6 +302,7 @@ function Layout({ courses, setCourses, onToggleLike, onUpdateCourse, onDeleteCou
             <Route path="/about" element={<AboutPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/instagram" element={<InstagramPage />} />
+            <Route path="/launch-event" element={<LaunchEventPage />} />
             <Route path="/course-details/:id" element={<CourseDetailsPage />} />
             <Route path="/faq" element={<FAQPage />} />
 
@@ -297,41 +334,6 @@ function Layout({ courses, setCourses, onToggleLike, onUpdateCourse, onDeleteCou
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [showPopup, setShowPopup] = useState(false);
-  const [courses, setCourses] = useState([]);
-  useEffect(() => {
-    getAllCourses()
-      .then((data) => setCourses(data.courses || []))
-      .catch((err) => console.error("Failed to load courses:", err));
-  }, []);
-
-  const handleToggleLike = async (courseId) => {
-    try {
-      const data = await toggleCourseLike(courseId);
-      setCourses((prev) =>
-        prev.map((c) => c.id === courseId ? { ...c, isLiked: data.isLiked, likes: data.likes } : c)
-      );
-    } catch (err) {
-      console.error("Like toggle failed:", err.message);
-    }
-  };
-
-  const handleUpdateCourse = async (courseId, updatedFields) => {
-    try {
-      const data = await updateCourse(courseId, updatedFields);
-      setCourses((prev) => prev.map((c) => (c.id === courseId ? data.course : c)));
-    } catch (err) {
-      console.error("Update failed:", err.message);
-    }
-  };
-
-  const handleDeleteCourse = async (courseId) => {
-    try {
-      await deleteCourse(courseId);
-      setCourses((prev) => prev.filter((c) => c.id !== courseId));
-    } catch (err) {
-      console.error("Delete failed:", err.message);
-    }
-  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -351,13 +353,7 @@ function App() {
     <CourseProvider>
       <BrowserRouter>
         {showPopup && <Popup onClose={() => setShowPopup(false)} />}
-        <Layout
-          courses={courses}
-          setCourses={setCourses}
-          onToggleLike={handleToggleLike}
-          onUpdateCourse={handleUpdateCourse}
-          onDeleteCourse={handleDeleteCourse}
-        />
+        <Layout />
       </BrowserRouter>
     </CourseProvider>
   );

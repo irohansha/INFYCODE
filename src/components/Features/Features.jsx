@@ -118,13 +118,17 @@ export default function Features() {
               <div className="card-content-wrapper-v4">
                 <div className="card-top-v4">
                   <span className="step-num-v4">{feature.id}</span>
+                  <div className="icon-box-v4" aria-hidden="true">
+                    {feature.icon}
+                  </div>
                 </div>
 
                 <div className="card-footer-v4">
                   <div className="card-content-v4">
+                    <p className="card-hook-v4">{feature.hook}</p>
                     <h3 className="card-title-v4">{feature.title}</h3>
                   </div>
-                  <button className="learn-more-v4">
+                  <button className="learn-more-v4" type="button">
                     Explore Details <FiArrowRight className="arrow-v4" />
                   </button>
                 </div>

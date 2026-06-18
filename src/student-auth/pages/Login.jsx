@@ -173,6 +173,20 @@ function Login() {
             {/* Colored text logo */}
             <img src={logoText} alt="InfyCode" className="lp-logo-text" />
             <p className="lp-logo-sub">Your Career Starts Here</p>
+            <div className="lp-brand-chips">
+              <span>Live mentors</span>
+              <span>Career-first paths</span>
+            </div>
+          </div>
+          <div className="lp-left-proof">
+            <div className="lp-proof-card">
+              <strong>10K+</strong>
+              <span>Learners onboarded</span>
+            </div>
+            <div className="lp-proof-card">
+              <strong>Role-safe</strong>
+              <span>Student, trainer, and admin access</span>
+            </div>
           </div>
           <div className="lp-left-switch">
             <p>{isActive ? "Already have an account?" : "New to InfyCode?"}</p>
@@ -190,8 +204,13 @@ function Login() {
                 {/* LOGIN SLIDE */}
                 <div className="lp-carousel-slide lp-login-slide">
                   <div className="lp-card-header">
+                    <div className="lp-form-kicker">Student Sign In</div>
                     <h1>Welcome Back</h1>
                     <p>Sign in to continue your journey</p>
+                    <div className="lp-form-chips">
+                      <span>Student access</span>
+                      <span>Role-aware login</span>
+                    </div>
                   </div>
                   {successMessage && <div className="lp-alert lp-alert-success"><CheckCircle size={15} />{successMessage}</div>}
                   {signInApiError && <div className="lp-alert lp-alert-error">⚠ {signInApiError}</div>}
@@ -234,8 +253,13 @@ function Login() {
                 {/* SIGNUP SLIDE */}
                 <div className="lp-carousel-slide lp-signup-slide">
                   <div className="lp-card-header">
+                    <div className="lp-form-kicker">Create Account</div>
                     <h1>Create Account</h1>
                     <p>Join 10,000+ students transforming their careers</p>
+                    <div className="lp-form-chips">
+                      <span>Verified signup</span>
+                      <span>Career-first learning</span>
+                    </div>
                   </div>
                   {signUpApiError && <div className="lp-alert lp-alert-error">⚠ {signUpApiError}</div>}
                   <form onSubmit={handleSignUpSubmit} noValidate className="lp-form">

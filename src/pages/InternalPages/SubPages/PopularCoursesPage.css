@@ -1,216 +1,662 @@
 /* =========================================
    PopularCoursesPage.css
-   Styles for the Popular Courses page
    ========================================= */
 
 .popular-page {
   width: 100%;
-  font-family: 'Open Sans', sans-serif;
-  background: var(--bg, #f4f6f9);
   position: relative;
+  font-family: 'Open Sans', sans-serif;
+  background:
+    radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 24rem),
+    linear-gradient(180deg, #f7fbff 0%, #eef4fb 48%, #f8fafc 100%);
 }
 
-/* Hero Section */
+.course-page-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(16rem, 0.9fr);
+  gap: 1.25rem;
+  padding: 1.5rem;
+  margin: -4.25rem 0 2.2rem;
+  border-radius: 1.9rem;
+  background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(239,246,255,0.9));
+  border: 1px solid rgba(191, 219, 254, 0.65);
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.08);
+  position: relative;
+  z-index: 3;
+}
+
+.course-page-spotlight-copy h2 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+
+.course-page-spotlight-copy p:last-child {
+  margin: 0;
+  color: #475569;
+  line-height: 1.75;
+}
+
+.course-page-spotlight-kicker {
+  margin: 0;
+  color: #2563eb;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.course-page-spotlight-stats {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.spotlight-stat {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.05rem;
+  border-radius: 1.2rem;
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(191, 219, 254, 0.55);
+}
+
+.spotlight-stat-value {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #2563eb;
+}
+
+.spotlight-stat-label {
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.popular-page .course-page-back-btn {
+  position: absolute;
+  top: clamp(5.6rem, 8vw, 6.6rem);
+  left: clamp(1rem, 3vw, 2rem);
+  z-index: 4;
+}
+
+.course-page-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid rgba(191, 219, 254, 0.34);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(239, 246, 255, 0.94);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.course-page-insights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.75rem;
+}
+
+.course-page-insight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(191, 219, 254, 0.24);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.22);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.92rem;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+}
+
 .popular-hero {
   position: relative;
-  width: 100%;
-  height: 70vh;
-  min-height: 400px;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: min(44rem, 86vh);
+  padding: clamp(6rem, 12vw, 8rem) 1.5rem 4rem;
   text-align: center;
   color: white;
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
-  padding-top: 100px;
+  overflow: hidden;
 }
 
 .popular-hero::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(rgba(10, 25, 47, 0.85), rgba(37, 99, 235, 0.4));
+  inset: 0;
+  background:
+    radial-gradient(circle at top left, rgba(147, 197, 253, 0.22), transparent 18rem),
+    linear-gradient(135deg, rgba(10, 25, 47, 0.92), rgba(37, 99, 235, 0.56));
   z-index: 1;
 }
 
 .popular-hero-content {
   position: relative;
   z-index: 2;
-  max-width: 800px;
-  padding: 0 20px;
+  max-width: 56rem;
+  animation: courseFadeUp 0.72s ease;
 }
 
 .popular-hero h1 {
-  font-size: 3.5rem;
-  font-weight: 800;
+  margin: 0 0 1rem;
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.06;
   color: white;
-  margin-bottom: 20px;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .popular-hero p {
-  font-size: 1.2rem;
-  opacity: 0.9;
-  margin-bottom: 30px;
+  margin: 0 auto 1.8rem;
+  max-width: 42rem;
+  font-size: clamp(1rem, 2vw, 1.12rem);
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.88);
 }
 
-/* Search Bar */
 .popular-search {
   display: flex;
-  max-width: 500px;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 34rem;
   margin: 0 auto;
-  background: white;
-  border-radius: 50px;
-  padding: 5px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  padding: 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 20px 42px rgba(15, 23, 42, 0.18);
 }
 
 .popular-search input {
   flex: 1;
+  min-width: 0;
   border: none;
-  padding: 15px 20px;
-  border-radius: 50px;
+  background: transparent;
+  padding: 0.95rem 1.1rem;
+  border-radius: 999px;
   font-size: 1rem;
   outline: none;
 }
 
 .popular-search button {
-  background: var(--blue-600, #2563eb);
-  color: white;
+  min-height: 3rem;
+  padding: 0.9rem 1.4rem;
   border: none;
-  padding: 15px 30px;
-  border-radius: 50px;
-  font-weight: 600;
+  border-radius: 999px;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .popular-search button:hover {
-  background: var(--blue-700, #1d4ed8);
+  transform: translateY(-2px);
+  background: #1d4ed8;
+  box-shadow: 0 16px 28px rgba(37, 99, 235, 0.28);
 }
 
-/* Content Section */
 .popular-section {
-  padding: 80px 5%;
   max-width: 1400px;
   margin: 0 auto;
+  padding: clamp(3.8rem, 7vw, 5.5rem) 1.5rem;
+}
+
+.course-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
+  gap: 1.5rem;
+  align-items: end;
+  margin-bottom: 2.4rem;
+}
+
+.course-page-eyebrow {
+  margin: 0 0 0.7rem;
+  color: #2563eb;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.course-page-summary {
+  margin: 0;
+  color: #475569;
+  font-size: 1rem;
+  line-height: 1.8;
+  justify-self: end;
+  max-width: 32rem;
+  text-align: right;
 }
 
 .popular-section-title {
-  text-align: center;
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: var(--text-dark, #1e293b);
-  margin-bottom: 50px;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #0f172a;
+  letter-spacing: -0.03em;
 }
 
-/* Course Grid */
 .popular-course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.6rem;
 }
 
 .popular-course-card {
-  background: white;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s, box-shadow 0.3s;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 1.55rem;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.07);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+  isolation: isolate;
+}
+
+.course-card-media-shell {
+  position: relative;
+}
+
+.course-card-media-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.58));
+  pointer-events: none;
+}
+
+.course-card-browse-pill,
+.course-card-media-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.92);
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.course-card-browse-pill {
+  padding: 0.45rem 0.72rem;
+}
+
+.course-card-media-cta {
+  margin-left: auto;
+  padding: 0.7rem 0.95rem;
+  color: #2563eb;
+}
+
+.course-card-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
 }
 
 .popular-course-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  transform: translateY(-8px);
+  border-color: rgba(96, 165, 250, 0.28);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
 }
 
 .popular-course-img {
   width: 100%;
-  height: 220px;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
+  background: #dbeafe;
 }
 
 .popular-course-info {
-  padding: 25px;
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
+  padding: 1.5rem;
 }
 
 .popular-course-tag {
-  background: var(--blue-50, #eff6ff);
-  color: var(--blue-600, #2563eb);
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  margin-bottom: 15px;
+  padding: 0.35rem 0.8rem;
+  margin-bottom: 0;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.course-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .popular-course-info h3 {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin-bottom: 10px;
-  color: var(--text-dark, #1e293b);
+  margin: 0 0 0.7rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #0f172a;
 }
 
 .popular-course-info p {
-  color: var(--text-muted, #64748b);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin-bottom: 20px;
+  margin: 0;
   flex: 1;
+  color: #64748b;
+  font-size: 0.96rem;
+  line-height: 1.75;
 }
 
 .popular-course-meta {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
   align-items: center;
-  border-top: 1px solid var(--border, #e2e8f0);
-  padding-top: 20px;
-  margin-top: auto;
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 .popular-course-meta span {
-  font-size: 0.9rem;
-  color: var(--text-muted, #64748b);
-  font-weight: 600;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.88rem;
+  font-weight: 700;
+  flex-wrap: wrap;
 }
 
 .popular-enroll-btn {
+  min-height: 2.8rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid #2563eb;
   background: white;
-  color: var(--blue-600, #2563eb);
-  border: 1px solid var(--blue-600, #2563eb);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: 600;
+  color: #2563eb;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 }
 
 .popular-enroll-btn:hover {
-  background: var(--blue-600, #2563eb);
+  transform: translateY(-2px);
+  background: #2563eb;
   color: white;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .popular-hero h1 {
-    font-size: 2.2rem;
+@media (max-width: 1024px) {
+  .popular-hero {
+    min-height: 40rem;
+    padding-bottom: 3.4rem;
   }
 
+  .course-page-spotlight {
+    grid-template-columns: 1fr;
+    margin-top: -3.5rem;
+  }
+
+  .course-page-heading {
+    grid-template-columns: 1fr;
+  }
+
+  .course-page-summary {
+    max-width: none;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .popular-course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .popular-course-info {
+    padding: 1.3rem;
+  }
+
+  .popular-course-meta {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .popular-enroll-btn {
+    width: 100%;
+  }
+}
+
+@keyframes courseFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .popular-hero,
   .popular-section {
-    padding: 50px 5%;
+    padding-inline: 1rem;
+  }
+
+  .popular-hero {
+    min-height: 25rem;
+    padding-top: 7.4rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .course-page-spotlight {
+    margin: -2rem 0 1.4rem;
+    padding: 1rem;
+    border-radius: 1.3rem;
+    gap: 0.9rem;
+  }
+
+  .course-page-spotlight-copy h2 {
+    font-size: 1.4rem;
+  }
+
+  .spotlight-stat {
+    padding: 0.9rem;
+    border-radius: 1rem;
+  }
+
+  .popular-search {
+    flex-direction: column;
+    border-radius: 1.3rem;
+  }
+
+  .popular-search input,
+  .popular-search button,
+  .popular-enroll-btn {
+    width: 100%;
+  }
+
+  .popular-course-info {
+    padding: 1rem;
+  }
+
+  .popular-course-meta {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .course-page-insights {
+    justify-content: flex-start;
+    gap: 0.6rem;
+  }
+
+  .course-page-insight {
+    width: auto;
+    max-width: 100%;
+    justify-content: center;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .course-card-topline {
+    align-items: flex-start;
+  }
+
+  .course-page-heading {
+    margin-bottom: 1.5rem;
+    gap: 0.7rem;
+  }
+
+  .course-page-eyebrow {
+    margin-bottom: 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .course-page-summary {
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .popular-section-title {
+    font-size: clamp(1.85rem, 7vw, 2.35rem);
+    line-height: 1.14;
+  }
+
+  .popular-course-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .popular-course-card {
+    border-radius: 1.25rem;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  }
+
+  .popular-course-img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .course-card-media-overlay {
+    padding: 0.75rem;
+  }
+
+  .course-card-topline {
+    gap: 0.55rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .course-rank-pill,
+  .popular-course-tag {
+    font-size: 0.7rem;
+    padding: 0.32rem 0.62rem;
+  }
+
+  .popular-course-info h3 {
+    font-size: 1.12rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .popular-course-info p {
+    font-size: 0.9rem;
+    line-height: 1.62;
+  }
+
+  .popular-course-meta span {
+    font-size: 0.84rem;
+  }
+
+  .popular-enroll-btn {
+    min-height: 2.65rem;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .popular-page .course-page-back-btn {
+    top: 5.2rem;
+    left: 0.8rem;
+  }
+
+  .popular-hero {
+    min-height: 23rem;
+    padding-top: 7rem;
+    padding-bottom: 1.9rem;
+  }
+
+  .popular-hero p {
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .popular-search {
+    padding: 0.75rem;
+    border-radius: 1.2rem;
+  }
+
+  .course-page-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.85rem;
+  }
+
+  .course-page-insights {
+    margin-top: 1rem;
+  }
+
+  .course-page-insight:nth-child(3) {
+    display: none;
+  }
+
+  .course-page-spotlight-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .course-card-media-cta {
+    display: none;
+  }
+
+  .popular-course-info {
+    padding: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popular-hero-content,
+  .popular-course-card,
+  .popular-search button,
+  .popular-enroll-btn {
+    animation: none;
+    transition: none;
   }
 }

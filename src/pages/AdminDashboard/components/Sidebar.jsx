@@ -60,7 +60,7 @@ const MessageIcon = () => (
   </svg>
 );
 
-const Sidebar = ({ isCollapsed, externalShowLogoutModal, setExternalShowLogoutModal }) => {
+const Sidebar = ({ isCollapsed, isOpen, onClose, externalShowLogoutModal, setExternalShowLogoutModal }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { pendingFAQs, stats } = useAdmin();
@@ -95,7 +95,7 @@ const Sidebar = ({ isCollapsed, externalShowLogoutModal, setExternalShowLogoutMo
 
   return (
     <>
-      <aside className={`admin-sidebar ${isCollapsed ? 'collapsed' : ''}`} id="admin-sidebar">
+      <aside className={`admin-sidebar ${isCollapsed ? 'collapsed' : ''} ${isOpen ? 'mobile-open' : ''}`} id="admin-sidebar">
 
         {/* ── Admin User Card ── */}
         <div

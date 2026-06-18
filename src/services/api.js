@@ -5,12 +5,30 @@
  */
 
 const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const isDev = import.meta.env.DEV;
 const rawApiUrl = import.meta.env.VITE_API_BASE_URL ||
   (isLocalhost ? 'http://localhost:5000' : 'https://infycode-application.onrender.com');
 
 const BASE_URL = rawApiUrl.endsWith('/') ? rawApiUrl.slice(0, -1) : rawApiUrl;
+const REQUEST_TIMEOUT_MS = 12000;
 
-console.log(`[API Service] Using BASE_URL: ${BASE_URL}`);
+let hasLoggedConnectionIssue = false;
+
+if (isDev) {
+  console.info(`[API Service] Using BASE_URL: ${BASE_URL}`);
+}
+
+export class APIConnectionError extends Error {
+  constructor(message, details = {}) {
+    super(message);
+    this.name = 'APIConnectionError';
+    this.code = 'API_CONNECTION_ERROR';
+    this.details = details;
+  }
+}
+
+export const isApiUnavailableError = (error) =>
+  error?.code === 'API_CONNECTION_ERROR' || error?.name === 'APIConnectionError';
 
 /**
  * Internal helper — wraps fetch + JSON parsing + error extraction
@@ -18,13 +36,26 @@ console.log(`[API Service] Using BASE_URL: ${BASE_URL}`);
 const request = async (endpoint, options = {}) => {
   const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${BASE_URL}${normalizedEndpoint}`;
-  console.log(`[API Request] ${options.method || 'GET'} ${url}`);
+  if (isDev) {
+    console.info(`[API Request] ${options.method || 'GET'} ${url}`);
+  }
 
   const { headers, ...otherOptions } = options;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new APIConnectionError('You are offline. Please check your internet connection and try again.', {
+        endpoint: normalizedEndpoint,
+        url,
+        reason: 'offline',
+      });
+    }
+
     const response = await fetch(url, {
       headers: { 'Content-Type': 'application/json', ...(headers || {}) },
+      signal: controller.signal,
       ...otherOptions,
     });
 
@@ -41,8 +72,27 @@ const request = async (endpoint, options = {}) => {
 
     return data;
   } catch (error) {
-    console.error(`[API Error] ${error.message}`);
+    if (error.name === 'AbortError' || error instanceof TypeError) {
+      const connectionError = new APIConnectionError(
+        `Unable to reach the server at ${BASE_URL}. Start the backend or set VITE_API_BASE_URL.`,
+        { endpoint: normalizedEndpoint, url, reason: error.name === 'AbortError' ? 'timeout' : 'network' }
+      );
+
+      if (isDev && !hasLoggedConnectionIssue) {
+        console.warn(`[API Warning] ${connectionError.message}`);
+        hasLoggedConnectionIssue = true;
+      }
+
+      throw connectionError;
+    }
+
+    if (isDev) {
+      console.error(`[API Error] ${error.message}`);
+    }
+
     throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 };
 
@@ -340,44 +390,6 @@ export const getTrainerBatchesAPI = () => {
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   return request('/api/trainer/batches', {
     method: 'GET',
-    headers: { Authorization: `Bearer ${user.token || ''}` },
-  });
-};
-
-// ─────────────────────────────────────────────
-// TRAINER SCHEDULE / SESSIONS
-// ─────────────────────────────────────────────
-
-export const getTrainerScheduleAPI = () => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  return request('/api/trainer/schedule', {
-    method: 'GET',
-    headers: { Authorization: `Bearer ${user.token || ''}` },
-  });
-};
-
-export const createTrainerScheduleAPI = (sessionData) => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  return request('/api/trainer/schedule', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${user.token || ''}` },
-    body: JSON.stringify(sessionData),
-  });
-};
-
-export const updateTrainerScheduleAPI = (id, sessionData) => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  return request(`/api/trainer/schedule/${id}`, {
-    method: 'PUT',
-    headers: { Authorization: `Bearer ${user.token || ''}` },
-    body: JSON.stringify(sessionData),
-  });
-};
-
-export const deleteTrainerScheduleAPI = (id) => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  return request(`/api/trainer/schedule/${id}`, {
-    method: 'DELETE',
     headers: { Authorization: `Bearer ${user.token || ''}` },
   });
 };
@@ -792,42 +804,6 @@ export const uploadMaterialAPI = (payload) =>
     headers: getAuthHeader(),
     body: JSON.stringify(payload),
   });
-
-// ─────────────────────────────────────────────
-// LIVE SESSIONS & STUDENT NOTIFICATIONS
-// ─────────────────────────────────────────────
-
-export const saveTrainerLiveSessionAPI = (payload) =>
-  request('/api/trainer/live-session', {
-    method: 'PUT',
-    headers: getAuthHeader(),
-    body: JSON.stringify(payload),
-  });
-
-/** GET /api/student/live-session/:batchId — also usable by trainer to retrieve saved meeting link */
-export const getTrainerLiveSessionConfigAPI = (batchId) =>
-  request(`/api/student/live-session/${batchId}`, {
-    headers: getAuthHeader(),
-  });
-
-export const getStudentLiveSessionAPI = (batchId) =>
-  request(`/api/student/live-session/${batchId}`, {
-    headers: getAuthHeader(),
-  });
-
-
-export const getStudentNotificationsAPI = () =>
-  request('/api/student/notifications', {
-    headers: getAuthHeader(),
-  });
-
-export const markStudentNotificationReadAPI = (id) =>
-  request(`/api/student/notifications/${id}/read`, {
-    method: 'PUT',
-    headers: getAuthHeader(),
-  });
-
-
 
 
 

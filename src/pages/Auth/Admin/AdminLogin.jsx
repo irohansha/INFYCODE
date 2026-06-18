@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ShieldCheck, Sparkles, ArrowLeft } from 'lucide-react';
 import { adminLogin } from '../../../services/api';
 import './adminAuth.css';
 
@@ -78,6 +78,7 @@ const AdminLogin = () => {
         {/* ── LEFT: Form ── */}
         <div className="admin-form-side">
           <div className="admin-form-header">
+            <div className="admin-form-kicker">Secure Access</div>
             <h1 className="admin-form-heading">Admin Sign In</h1>
             <p className="admin-form-sub">Access InfyCode Admin Dashboard</p>
           </div>
@@ -158,15 +159,27 @@ const AdminLogin = () => {
             Don't have an account?
             <Link to="/admin/signup">Sign Up</Link>
           </div>
+          <Link to="/" className="admin-home-link">
+            <ArrowLeft size={15} />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
         {/* ── RIGHT: Blue Panel ── */}
         <div className="admin-panel-side">
           <div className="admin-panel-content">
+            <div className="admin-panel-badge">
+              <ShieldCheck size={14} />
+              <span>Protected control center</span>
+            </div>
             <h2 className="admin-panel-heading">Secure.<br />Powerful.</h2>
             <p className="admin-panel-sub">
               Manage Trainers, Courses, and System Growth from a centralized command center.
             </p>
+            <div className="admin-panel-proof">
+              <div className="admin-panel-proof-pill"><Sparkles size={14} /> Role-based security</div>
+              <div className="admin-panel-proof-pill"><ShieldCheck size={14} /> Platform visibility</div>
+            </div>
             <Link
               to="/admin/signup"
               className="admin-panel-btn"

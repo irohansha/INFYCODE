@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTrainer } from '../../../context/TrainerContext';
-import { LogOut, User } from 'lucide-react';
+import { LogOut, PanelLeftOpen, User } from 'lucide-react';
 import { io } from 'socket.io-client';
 import './Topbar.css';
 
@@ -14,7 +14,6 @@ import {
   markTrainerNotificationsReadAPI,
   deleteTrainerNotificationAPI,
   seedTrainerNotificationsAPI,
-  markQueryReadByTrainerAPI,
 } from '../../../services/api';
 
 /* ─── SVG Icon Components ─────────────────────────────────────────────── */
@@ -85,10 +84,10 @@ const formatTime = (createdAt) => {
 };
 
 /* ══════════════════════════════════════════════════════════════════════ */
-const Topbar = () => {
+const Topbar = ({ onToggleSidebar }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { trainerData, profileImage, notifications, setNotifications, fetchTrainerNotifications, trainerQueries, unreadQueryCount, fetchTrainerQueries } = useTrainer();
+  const { trainerData, profileImage, notifications, setNotifications, fetchTrainerNotifications } = useTrainer();
 
   const userName = trainerData.fullName || trainerData.fullname || trainerData.name || 'Trainer';
   const role = trainerData.role || 'Trainer';
@@ -137,24 +136,7 @@ const Topbar = () => {
   }, []);
 
   /* ── Derived counts ─────────────────────────────────────────────── */
-  const baseUnreadCount = notifications.filter(n => !n.read).length;
-  const unreadCount = baseUnreadCount + unreadQueryCount;
-
-  /* ── Build query notifications for the dropdown ────────────────── */
-  const queryNotifications = trainerQueries
-    .filter(q => q.readByTrainer === false)
-    .map(q => ({
-      id: `query_${q.id}`,
-      queryId: q.id,
-      title: `📩 New Query from ${q.studentName || 'Student'}`,
-      text: q.title || q.text?.substring(0, 60) || 'New student query',
-      type: 'student',
-      read: false,
-      createdAt: new Date(q.createdAt).getTime(),
-      senderRole: 'student',
-      senderName: q.studentName || 'Student',
-      isQueryNotif: true,
-    }));
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   /* ── Handlers ───────────────────────────────────────────────────── */
   const handleLogout = () => {
@@ -206,6 +188,14 @@ const Topbar = () => {
 
       {/* ── Brand / Logo ── */}
       <div className="adm-brand-section-tb">
+        <button
+          type="button"
+          className="trainer-sidebar-toggle"
+          onClick={onToggleSidebar}
+          aria-label="Open navigation menu"
+        >
+          <PanelLeftOpen size={20} />
+        </button>
         <div
           className="brand-wrapper"
           onClick={() => { setModalType('brand-logo'); setShowLogoutModal(true); }}
@@ -281,7 +271,7 @@ const Topbar = () => {
                   </div>
                 )}
 
-                {!notifLoading && !notifError && notifications.length === 0 && queryNotifications.length === 0 && (
+                {!notifLoading && !notifError && notifications.length === 0 && (
                   <div className="tb-notif-empty">
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="1.5">
                       <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -291,32 +281,16 @@ const Topbar = () => {
                   </div>
                 )}
 
-                {!notifLoading && !notifError && [...notifications, ...queryNotifications]
-                  .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-                  .map((notif) => {
+                {!notifLoading && !notifError && notifications.map((notif) => {
                   const cfg = getConfig(notif.type);
-                  const handleNotifClick = async () => {
-                    if (notif.isQueryNotif) {
-                      try {
-                        await markQueryReadByTrainerAPI(notif.queryId);
-                        fetchTrainerQueries();
-                      } catch (err) {
-                        console.error('[Topbar] markQueryRead error:', err.message);
-                      }
-                      navigate('/trainer-dashboard/student-connect');
-                      setShowNotifications(false);
-                    } else {
-                      handleMarkOneRead(notif);
-                    }
-                  };
                   return (
                     <div
                       key={notif.id}
                       className={`tb-notif-item ${notif.read ? '' : 'unread'}`}
-                      onClick={handleNotifClick}
+                      onClick={() => handleMarkOneRead(notif)}
                       role="button"
                       tabIndex={0}
-                      onKeyDown={e => e.key === 'Enter' && handleNotifClick()}
+                      onKeyDown={e => e.key === 'Enter' && handleMarkOneRead(notif)}
                     >
                       {/* Unread dot */}
                       {!notif.read && <span className="tb-notif-unread-dot" />}
@@ -344,17 +318,15 @@ const Topbar = () => {
                         )}
                       </div>
 
-                      {/* Delete button - only for regular notifications */}
-                      {!notif.isQueryNotif && (
-                        <button
-                          className="tb-notif-delete-btn"
-                          onClick={(e) => handleDelete(e, notif.id)}
-                          aria-label="Delete notification"
-                          title="Delete"
-                        >
-                          <TrashIcon />
-                        </button>
-                      )}
+                      {/* Delete button */}
+                      <button
+                        className="tb-notif-delete-btn"
+                        onClick={(e) => handleDelete(e, notif.id)}
+                        aria-label="Delete notification"
+                        title="Delete"
+                      >
+                        <TrashIcon />
+                      </button>
                     </div>
                   );
                 })}

@@ -25,6 +25,7 @@ import LearningActivation from "./pages/LearningActivation";
 
 const AdminDashboard = () => {
   const [showLogoutModal, setShowLogoutModal] = React.useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   // Hook to catch browser "Back" button
   useNavigationLock(true, () => {
@@ -34,17 +35,28 @@ const AdminDashboard = () => {
   return (
     <div className="admin-dashboard-layout">
       {/* ── Topbar (Now Spanning Full Width) ── */}
-      <Topbar />
+      <Topbar onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} />
 
       <div className="admin-bottom-container">
         {/* ── Sticky Sidebar Container ── */}
-        <div className="admin-sidebar-container">
+        <div className={`admin-sidebar-container ${isSidebarOpen ? "mobile-open" : ""}`}>
           <Sidebar 
             isCollapsed={false} 
+            isOpen={isSidebarOpen}
+            onClose={() => setIsSidebarOpen(false)}
             externalShowLogoutModal={showLogoutModal}
             setExternalShowLogoutModal={setShowLogoutModal}
           />
         </div>
+
+        {isSidebarOpen && (
+          <button
+            type="button"
+            className="admin-sidebar-backdrop"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close admin sidebar"
+          />
+        )}
 
         {/* ── Main Content ── */}
         <div className="admin-main-wrapper">

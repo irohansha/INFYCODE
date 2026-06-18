@@ -6,11 +6,10 @@ import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import "./TrainerDashboard.css";
 
-// Import all trainer pages
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Batches from "./pages/Batches";
-import BatchDetails from "./pages/BatchDetails"; // New Page
+import BatchDetails from "./pages/BatchDetails";
 import Schedule from "./pages/Schedule";
 import Materials from "./pages/Materials";
 import Attendance from "./pages/Attendance";
@@ -28,7 +27,6 @@ const TrainerDashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [showLogoutModal, setShowLogoutModal] = React.useState(false);
 
-  // Hook to catch browser "Back" button
   useNavigationLock(true, () => {
     setShowLogoutModal(true);
   });
@@ -36,27 +34,15 @@ const TrainerDashboard = () => {
   return (
     <TrainerProvider>
       <div className="trainer-dashboard-layout">
-        
-        {/* Sidebar - Fixed width */}
-        <Sidebar 
-          isOpen={isSidebarOpen} 
-          onClose={() => setIsSidebarOpen(false)} 
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
           externalShowLogoutModal={showLogoutModal}
           setExternalShowLogoutModal={setShowLogoutModal}
         />
 
-        {/* Main Content Area */}
         <div className="main-content-wrapper">
-          <Topbar />
-          
-          {/* Mobile Menu Toggle */}
-          <button 
-            className="menu-toggle" 
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            aria-label="Toggle Menu"
-          >
-            {isSidebarOpen ? "✕" : "☰"}
-          </button>
+          <Topbar onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} />
 
           <main className="dashboard-content">
             <Routes>
@@ -81,7 +67,6 @@ const TrainerDashboard = () => {
             </Routes>
           </main>
         </div>
-
       </div>
     </TrainerProvider>
   );

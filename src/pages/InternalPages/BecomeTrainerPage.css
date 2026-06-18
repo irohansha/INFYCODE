@@ -1,58 +1,14 @@
-/* =========================================
-   BecomeTrainerPage.css
-   Styles for the Become a Trainer page (self-contained)
-   ========================================= */
-
-/* Base Page Wrapper */
 .internal-page {
   width: 100%;
   font-family: 'Open Sans', sans-serif;
-  background: var(--bg, #f4f6f9);
+  background: #f4f6f9;
   position: relative;
 }
 
-/* Back Button */
-.internal-back-btn {
-  position: absolute;
-  top: 100px;
-  left: 5%;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50px;
-  color: white;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.internal-back-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
-  transform: translateX(-5px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.internal-back-btn svg {
-  transition: transform 0.3s ease;
-}
-
-.internal-back-btn:hover svg {
-  transform: translateX(-3px);
-}
-
-/* Hero Section */
 .internal-hero {
   position: relative;
   width: 100%;
-  height: 70vh;
-  min-height: 400px;
+  min-height: 70svh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,164 +16,147 @@
   color: white;
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
-  padding-top: 100px;
+  background-attachment: scroll;
+  padding: 100px 20px 60px;
 }
 
 .internal-hero::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(rgba(10, 25, 47, 0.85), rgba(37, 99, 235, 0.4));
+  inset: 0;
+  background: linear-gradient(rgba(10, 25, 47, 0.82), rgba(37, 99, 235, 0.45));
   z-index: 1;
 }
 
 .internal-hero-content {
   position: relative;
   z-index: 2;
-  max-width: 800px;
+  max-width: 820px;
   padding: 0 20px;
 }
 
 .internal-hero h1 {
-  font-size: 3.5rem;
+  font-size: clamp(2.4rem, 5vw, 4rem);
   font-weight: 800;
   color: white;
-  margin-bottom: 20px;
-  line-height: 1.2;
+  margin: 0 0 20px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
 }
 
 .internal-hero p {
-  font-size: 1.2rem;
-  opacity: 0.9;
-  margin-bottom: 30px;
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  opacity: 0.92;
+  margin: 0 0 30px;
+  line-height: 1.7;
 }
 
-/* Content Section */
 .internal-section {
-  padding: 80px 5%;
+  padding: clamp(56px, 8vw, 88px) 5%;
   max-width: 1400px;
   margin: 0 auto;
 }
 
-/* Section Title */
 .section-title {
   text-align: center;
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 4vw, 2.8rem);
   font-weight: 800;
-  color: var(--text-dark, #1e293b);
-  margin-bottom: 50px;
+  color: #1e293b;
+  margin: 0 0 44px;
+  letter-spacing: -0.03em;
 }
 
-/* CTA Button */
 .cta-btn {
   background: white;
-  color: var(--blue-600, #2563eb);
-  padding: 16px 40px;
-  border-radius: 50px;
-  font-size: 1.1rem;
+  color: #2563eb;
+  padding: 15px 34px;
+  border-radius: 999px;
+  font-size: 1rem;
   font-weight: 800;
   border: none;
   cursor: pointer;
   margin-top: 20px;
-  transition: transform 0.3s;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
 }
 
 .cta-btn:hover {
   transform: translateY(-3px);
 }
 
-
 .trainer-hero {
   background-image: url(../../assets/become-trainer-hero.png);
 }
 
 .trainer-section {
-  max-width: 1000px;
+  max-width: 1100px;
 }
 
 .trainer-benefits-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 30px;
-  margin-bottom: 80px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 70px;
 }
 
 .trainer-benefit-card {
   background: white;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  padding: 28px;
+  border-radius: 24px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.05);
 }
 
 .trainer-benefit-title {
-  font-size: 1.4rem;
-  color: var(--blue-600);
-  margin-bottom: 15px;
+  font-size: 1.3rem;
+  color: #2563eb;
+  margin: 0 0 14px;
 }
 
 .trainer-benefit-desc {
-  color: var(--text-muted);
-  line-height: 1.6;
+  color: #64748b;
+  line-height: 1.7;
+  margin: 0;
 }
 
-/* Premium Uniform Experts Grid */
 .trainer-experts-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
-  margin-bottom: 100px;
+  gap: 34px;
+  margin-bottom: 88px;
   max-width: 1250px;
   margin-left: auto;
   margin-right: auto;
-  padding: 40px 20px;
+  padding: 20px 0;
 }
 
-@media (max-width: 1024px) {
-  .trainer-experts-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
-  }
-}
-
-@media (max-width: 768px) {
-  .trainer-experts-grid {
-    grid-template-columns: 1fr;
-    max-width: 400px;
-  }
-}
-
-/* Uniform Floating Expert Card */
 .trainer-expert-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   height: 100%;
+  transition: transform 0.35s ease;
 }
 
 .trainer-expert-card:hover {
   transform: translateY(-8px);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* Portrait at Top (Uniform Size) */
 .expert-image-wrapper {
-  width: 130px;
-  height: 130px;
+  width: 132px;
+  height: 132px;
   border-radius: 50%;
   overflow: hidden;
   border: 4px solid #ffffff;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
   z-index: 2;
-  transition: all 0.4s ease;
+  transition: all 0.35s ease;
   flex-shrink: 0;
   position: relative;
 }
 
 .trainer-expert-card:hover .expert-image-wrapper {
-  box-shadow: 0 15px 30px rgba(37, 99, 235, 0.2);
-  transform: scale(1.05);
+  box-shadow: 0 20px 34px rgba(37, 99, 235, 0.18);
+  transform: scale(1.04);
   border-color: #2563eb;
 }
 
@@ -230,48 +169,46 @@
 }
 
 .trainer-expert-card:hover .expert-image {
-  transform: scale(1.1);
+  transform: scale(1.08);
   filter: grayscale(0%);
 }
 
-/* White Floating Content Card (Uniform Height) */
 .expert-content {
   background: #ffffff;
-  border-radius: 24px;
-  padding: 85px 25px 30px;
-  margin-top: -65px;
+  border-radius: 26px;
+  padding: 84px 24px 28px;
+  margin-top: -64px;
   width: 100%;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.06);
   text-align: center;
   z-index: 1;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  transition: all 0.4s ease;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  transition: all 0.35s ease;
 }
 
 .trainer-expert-card:hover .expert-content {
-  box-shadow: 0 20px 45px rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.2);
-  background: #ffffff;
+  box-shadow: 0 22px 42px rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.18);
 }
 
 .expert-name {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #1e293b;
-  margin-bottom: 6px;
-  letter-spacing: -0.3px;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
 }
 
 .expert-role {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #3b82f6; 
-  margin-bottom: 12px;
+  color: #3b82f6;
+  margin: 0 0 14px;
   text-transform: uppercase;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.1px;
 }
 
 .expert-footer {
@@ -284,11 +221,11 @@
 
 .expert-exp {
   display: inline-block;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #60a5fa;
   background: rgba(37, 99, 235, 0.12);
-  padding: 4px 14px;
+  padding: 5px 14px;
   border-radius: 50px;
   border: 1px solid rgba(96, 165, 250, 0.25);
 }
@@ -303,52 +240,64 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin: 0;
 }
 
 .trainer-form-card {
   background: white;
-  padding: 50px;
-  border-radius: 24px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  padding: clamp(26px, 5vw, 50px);
+  border-radius: 28px;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.08);
 }
 
 .trainer-form-title {
-  font-size: 2rem;
-  margin-bottom: 20px;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin: 0 0 18px;
   text-align: center;
+  color: #1e293b;
 }
 
 .trainer-form-sub {
-  color: var(--text-muted);
+  color: #64748b;
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
+  line-height: 1.7;
 }
 
 .trainer-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .trainer-form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 18px;
 }
 
 .trainer-input {
-  padding: 16px 20px;
-  border-radius: 12px;
-  border: 1px solid var(--border, #e2e8f0);
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
   outline: none;
   font-size: 1rem;
   width: 100%;
   font-family: 'Open Sans', sans-serif;
   background: #f8fafc;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  box-sizing: border-box;
+}
+
+.trainer-input:focus {
+  border-color: #93c5fd;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
 }
 
 .trainer-input.textarea {
-  resize: none;
+  resize: vertical;
+  min-height: 150px;
 }
 
 .trainer-submit-btn {
@@ -357,21 +306,52 @@
   margin: 20px auto 0;
   display: block;
   padding: 18px 50px;
-  border-radius: 12px;
-  font-size: 1.1rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
   font-weight: 700;
   border: none;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.26);
 }
 
 .trainer-submit-btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 16px 30px rgba(37, 99, 235, 0.34);
   background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
 }
 
 .trainer-submit-btn:active {
   transform: translateY(0) scale(0.98);
+}
+
+@media (max-width: 1024px) {
+  .trainer-experts-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 26px;
+  }
+}
+
+@media (max-width: 768px) {
+  .internal-hero {
+    min-height: auto;
+    padding: 110px 16px 52px;
+  }
+
+  .internal-section {
+    padding: 48px 16px;
+  }
+
+  .trainer-experts-grid {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+
+  .trainer-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .trainer-submit-btn {
+    width: 100%;
+  }
 }

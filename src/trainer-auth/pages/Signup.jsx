@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Eye, EyeOff, User, Mail, Lock, Phone, RefreshCw } from 'lucide-react';
+import { Eye, EyeOff, User, Mail, Lock, Phone, RefreshCw, Rocket, BadgeCheck, ArrowLeft } from 'lucide-react';
 import { validateEmail, validatePassword } from '../utils/validation';
 import { trainerRegister, verifyRegistrationOTP, resendRegistrationOTP } from '../../services/api';
 import '../styles/login.css';
@@ -320,10 +320,11 @@ const Signup = () => {
 
         {/* ── LEFT: Branded Visual (centered) ── */}
         <div className="auth-image-section">
-          <img src="../assets/training-image.png" alt="" className="auth-image" />
+          <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1400" alt="" className="auth-image" />
           <div className="auth-image-overlay" />
 
           <div className="auth-image-content">
+            <div className="auth-kicker">Create Trainer Account</div>
             <h2 className="auth-tagline">
               Empowering Trainers.
               <span>Building Futures.</span>
@@ -331,6 +332,10 @@ const Signup = () => {
             <p className="auth-tagline-sub">
               Join thousands of professional trainers shaping the next generation.
             </p>
+            <div className="auth-proof-row">
+              <div className="auth-proof-pill"><Rocket size={15} /> Faster onboarding</div>
+              <div className="auth-proof-pill"><BadgeCheck size={15} /> Trusted trainer identity</div>
+            </div>
 
             <div className="auth-stats">
               <div className="stat-pill">
@@ -352,6 +357,7 @@ const Signup = () => {
         {/* ── RIGHT: Signup Form ── */}
         <div className="auth-form-section signup-form-section">
           <div className="auth-header">
+            <div className="auth-form-kicker">Create Account</div>
             <h1>Create Account</h1>
             <p>Join as a professional trainer today.</p>
           </div>
@@ -500,6 +506,10 @@ const Signup = () => {
               Login here
             </Link>
           </div>
+          <Link to="/" className="auth-home-link">
+            <ArrowLeft size={15} />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
       </div>

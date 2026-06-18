@@ -24,9 +24,21 @@ const UsersIcon = () => (
   </svg>
 );
 
+const PageCourseSkeleton = () => (
+  <div className="surface-skeleton-card" aria-hidden="true">
+    <div className="surface-skeleton-media" />
+    <div className="surface-skeleton-body">
+      <div className="surface-skeleton-line short" />
+      <div className="surface-skeleton-line title" />
+      <div className="surface-skeleton-line" />
+      <div className="surface-skeleton-line medium" />
+    </div>
+  </div>
+);
+
 const CoursesPage = () => {
   const navigate = useNavigate();
-  const { publishedCourses } = useCourseContext();
+  const { publishedCourses, loadingCourses, coursesError } = useCourseContext();
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
@@ -64,47 +76,55 @@ const CoursesPage = () => {
       <div className="courses-section" id="popular">
         <h2 className="courses-section-title">Explore Our Premium Courses</h2>
         <div className="courses-grid">
-          {filtered.map((course) => (
-            <div 
-              className="courses-card" 
-              key={course.id || course.courseId} 
-              onClick={() => navigate(`/course-details/${course.courseId || course.id}`)}
-              style={{ cursor: 'pointer' }}
-            >
-              <img src={getCourseImage(course)} alt={course.title} className="courses-card-img" />
-              <div className="courses-card-info">
-                <span className="courses-card-tag">{course.badge || course.category || "NEW"}</span>
-                <h3>{course.title}</h3>
-                <p>{course.description}</p>
+          {loadingCourses ? (
+            Array.from({ length: 6 }).map((_, index) => (
+              <PageCourseSkeleton key={`courses-page-skeleton-${index}`} />
+            ))
+          ) : coursesError ? (
+            <div className="no-courses-msg">{coursesError}</div>
+          ) : filtered.length > 0 ? (
+            filtered.map((course) => (
+              <div 
+                className="courses-card" 
+                key={course.id || course.courseId} 
+                onClick={() => navigate(`/course-details/${course.courseId || course.id}`)}
+                style={{ cursor: 'pointer' }}
+              >
+                <img src={getCourseImage(course)} alt={course.title} className="courses-card-img" loading="lazy" decoding="async" />
+                <div className="courses-card-info">
+                  <span className="courses-card-tag">{course.badge || course.category || "NEW"}</span>
+                  <h3>{course.title}</h3>
+                  <p>{course.description}</p>
 
-                <div className="courses-card-meta">
+                  <div className="courses-card-meta">
+                    <span className="meta-item">
+                      <ClockIcon /> {course.duration}
+                    </span>
 
-                  <span className="meta-item">
-                    <ClockIcon /> {course.duration}
-                  </span>
+                    <span className="meta-item">
+                      <UsersIcon /> {course.students || '0'}
+                    </span>
 
-                  <span className="meta-item">
-                    <UsersIcon /> {course.students || '0'}
-                  </span>
-
-                  <button 
-                    className="courses-enroll-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/course-details/${course.courseId || course.id}`);
-                    }}
-                  >
-                    Enroll Now
-                  </button>
+                    <button 
+                      className="courses-enroll-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/course-details/${course.courseId || course.id}`);
+                      }}
+                    >
+                      Enroll Now
+                    </button>
+                  </div>
                 </div>
-
               </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <div className="no-courses-msg">No courses available right now. Please check back shortly.</div>
+          )}
         </div>
       </div>
     </div>
   );
 };
 
-export default CoursesPage;
+export default CoursesPage;

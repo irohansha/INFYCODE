@@ -368,9 +368,24 @@
   .student-sd-sidebar {
     position: fixed;
     left: -280px;
+    top: 0;
+    bottom: 0;
+    box-shadow: 0 22px 60px rgba(15, 23, 42, 0.28);
   }
 
   .student-sd-sidebar.open {
     left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .student-sd-sidebar {
+    width: min(86vw, 320px);
+    min-width: min(86vw, 320px);
+  }
+
+  .student-sd-user-card {
+    margin: 16px 12px;
+    padding: 14px 16px;
   }
 }

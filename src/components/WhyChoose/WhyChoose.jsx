@@ -1,135 +1,141 @@
-import React, { useState, useEffect } from "react";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import React, { useMemo, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import "./WhyChoose.css";
 
 import confusedImg from "../../assets/confused.jpeg";
 import focusedImg from "../../assets/focused.jpeg";
 
-function WhyChoose() {
-  const [activePath, setActivePath] = useState(null);
+const paths = [
+  {
+    id: "confused",
+    image: confusedImg,
+    title: "I am Not Sure",
+    subtitle: "Talk to an expert and find clarity.",
+    actionLabel: "Talk to a Mentor",
+    actionPath: "/features/mentorship",
+    steps: [
+      {
+        title: "Book a Session",
+        description: "Connect with an expert based on your interests and where you feel stuck.",
+      },
+      {
+        title: "1-on-1 Guidance",
+        description: "We understand your strengths, doubts, and learning mindset before suggesting a path.",
+      },
+      {
+        title: "Career Direction",
+        description: "Leave with a focused roadmap that matches your goals and current level.",
+      },
+    ],
+  },
+  {
+    id: "clear",
+    image: focusedImg,
+    title: "I Know My Path",
+    subtitle: "Test your skills and discover your level.",
+    actionLabel: "Start Assessment",
+    actionPath: "/features/skill-evaluation",
+    steps: [
+      {
+        title: "Take Assessment",
+        description: "Answer practical questions designed to measure real understanding, not guesswork.",
+      },
+      {
+        title: "Deep Evaluation",
+        description: "Your performance is reviewed to identify confidence areas and improvement gaps.",
+      },
+      {
+        title: "Know Your Level",
+        description: "Get placed into the right track so your learning pace and difficulty feel natural.",
+      },
+    ],
+  },
+];
 
-  // ✅ AOS INIT
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true,
-      easing: "ease-in-out",
-    });
-  }, []);
+function WhyChoose() {
+  const navigate = useNavigate();
+  const [activePath, setActivePath] = useState("confused");
+  const detailPanelRef = useRef(null);
+
+  const activeConfig = useMemo(
+    () => paths.find((path) => path.id === activePath) ?? paths[0],
+    [activePath]
+  );
+
+  const handlePathSelect = (pathId) => {
+    setActivePath(pathId);
+
+    window.setTimeout(() => {
+      detailPanelRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 80);
+  };
 
   return (
     <section id="why-choose" className="why">
+      <div className="why-shell">
+        <p className="why-kicker">Choose your direction</p>
+        <h1 className="why-title">Where Do You Stand?</h1>
+        <p className="why-sub">
+          Pick the experience that matches how you feel today. We will turn it into a clear next step with a cleaner, smoother flow on every device.
+        </p>
 
-      <h1 className="why-title" data-aos="fade-up">
-        Where Do You Stand?
-      </h1>
+        <div className="why-card-grid">
+          {paths.map((path) => {
+            const isActive = activePath === path.id;
 
-      <p className="why-sub" data-aos="fade-up" data-aos-delay="100">
-        Choose your path — we’ll take it from there.
-      </p>
+            return (
+              <button
+                key={path.id}
+                type="button"
+                className={`why-option-card ${isActive ? "active" : ""}`}
+                onClick={() => handlePathSelect(path.id)}
+              >
+                <img src={path.image} alt={path.title} className="why-option-image" />
+                <span className="why-chip">{isActive ? "Selected" : "View Path"}</span>
+                <div className="why-option-overlay" />
+                <div className="why-option-copy">
+                  <h3>{path.title}</h3>
+                  <p>{path.subtitle}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* INTERACTIVE CONTAINER */}
-      <div className={`why-interactive-container ${activePath === "confused" ? "is-active-confused" : activePath === "clear" ? "is-active-clear" : ""}`}>
-
-        {/* CONFUSED PATH (LEFT CARD) */}
-        <div className={`why-card-wrapper left-card ${activePath === "confused" ? "selected" : ""} ${activePath === "clear" ? "dimmed" : ""}`}>
-          <div
-            className={`why-option ${activePath === "confused" ? "active" : ""}`}
-            onClick={() => setActivePath(activePath === "confused" ? null : "confused")}
-          >
-            <button className="why-know-more-btn" onClick={(e) => { e.stopPropagation(); setActivePath(activePath === "confused" ? null : "confused"); }}>
-              Know More
-            </button>
-            <img src={confusedImg} alt="Confused Student" />
-            <div className="overlay">
-              <h3>I’m Not Sure</h3>
-              <p>Talk to an expert & find clarity</p>
+        <div className="why-detail-panel" ref={detailPanelRef}>
+          <div className="why-detail-header">
+            <div>
+              <p className="why-detail-label">{activeConfig.title}</p>
+              <h2 className="why-detail-title">Your next three steps</h2>
             </div>
+
+            <button
+              className="why-action-btn"
+              type="button"
+              onClick={() => navigate(activeConfig.actionPath)}
+            >
+              {activeConfig.actionLabel}
+              <ArrowRight size={18} />
+            </button>
+          </div>
+
+          <div className="why-steps-grid">
+            {activeConfig.steps.map((step, index) => (
+              <div className="why-step-card" key={step.title}>
+                <div className="why-step-number">{index + 1}</div>
+                <div className="why-step-content">
+                  <h4>{step.title}</h4>
+                  <p>{step.description}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* STEPS FOR CONFUSED PATH (BETWEEN CARDS) */}
-        <div className={`why-middle-content ${activePath === "confused" ? "visible" : ""}`}>
-          {activePath === "confused" && (
-            <div className="vertical-stepper fade-in">
-              <div className="step-item" style={{ animationDelay: "0.1s" }}>
-                <div className="step-number">1</div>
-                <div className="step-content">
-                  <h4>Book a Session</h4>
-                  <p>You connect with an expert based on your interests.</p>
-                </div>
-              </div>
-              <div className="step-connector" style={{ animationDelay: "0.2s" }}></div>
-              <div className="step-item" style={{ animationDelay: "0.3s" }}>
-                <div className="step-number">2</div>
-                <div className="step-content">
-                  <h4>1-on-1 Interaction</h4>
-                  <p>They understand your strengths, doubts, and mindset.</p>
-                </div>
-              </div>
-              <div className="step-connector" style={{ animationDelay: "0.4s" }}></div>
-              <div className="step-item" style={{ animationDelay: "0.5s" }}>
-                <div className="step-number">3</div>
-                <div className="step-content">
-                  <h4>Career Direction</h4>
-                  <p>You get a clear roadmap tailored to what suits you.</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* CLEAR PATH (RIGHT CARD) */}
-        <div className={`why-card-wrapper right-card ${activePath === "clear" ? "selected" : ""} ${activePath === "confused" ? "dimmed" : ""}`}>
-          <div
-            className={`why-option ${activePath === "clear" ? "active" : ""}`}
-            onClick={() => setActivePath(activePath === "clear" ? null : "clear")}
-          >
-            <button className="why-know-more-btn" onClick={(e) => { e.stopPropagation(); setActivePath(activePath === "clear" ? null : "clear"); }}>
-              Know More
-            </button>
-            <img src={focusedImg} alt="Focused Student" />
-            <div className="overlay">
-              <h3>I Know My Path</h3>
-              <p>Test your skills & discover your level</p>
-            </div>
-          </div>
-        </div>
-
-        {/* STEPS FOR CLEAR PATH (ON THE RIGHT) */}
-        <div className={`why-middle-content ${activePath === "clear" ? "visible" : ""}`}>
-          {activePath === "clear" && (
-            <div className="vertical-stepper fade-in">
-              <div className="step-item" style={{ animationDelay: "0.1s" }}>
-                <div className="step-number">1</div>
-                <div className="step-content">
-                  <h4>Take Assessment</h4>
-                  <p>Answer questions designed to test real understanding.</p>
-                </div>
-              </div>
-              <div className="step-connector" style={{ animationDelay: "0.2s" }}></div>
-              <div className="step-item" style={{ animationDelay: "0.3s" }}>
-                <div className="step-number">2</div>
-                <div className="step-content">
-                  <h4>Evaluation</h4>
-                  <p>Your performance is analyzed deeply.</p>
-                </div>
-              </div>
-              <div className="step-connector" style={{ animationDelay: "0.4s" }}></div>
-              <div className="step-item" style={{ animationDelay: "0.5s" }}>
-                <div className="step-number">3</div>
-                <div className="step-content">
-                  <h4>Your Level</h4>
-                  <p>You are placed into Beginner, Intermediate, or Advanced.</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
       </div>
-
     </section>
   );
 }

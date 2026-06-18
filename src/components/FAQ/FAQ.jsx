@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import "./FAQ.css";
-import { getNewPublishedFAQs } from "../../services/api";
+import { getNewPublishedFAQs, isApiUnavailableError } from "../../services/api";
 
 function FAQ() {
 
   const [openIndex, setOpenIndex] = useState(0);
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [faqError, setFaqError] = useState("");
   const navigate = useNavigate();
 
   // INIT AOS
@@ -27,6 +28,7 @@ function FAQ() {
         const data = await getNewPublishedFAQs();
         if (data && data.faqs && data.faqs.length > 0) {
           setFaqs(data.faqs);
+          setFaqError("");
           // Refresh AOS so it detects the new dynamic elements
           setTimeout(() => {
             AOS.refresh();
@@ -35,7 +37,16 @@ function FAQ() {
           setFaqs([]);
         }
       } catch (err) {
-        console.error("Failed to fetch FAQs:", err);
+        if (isApiUnavailableError(err)) {
+          setFaqError("FAQs are temporarily unavailable because the backend is not reachable.");
+        } else {
+          setFaqError("We could not load FAQs right now.");
+        }
+
+        if (import.meta.env.DEV) {
+          console.warn("Failed to fetch FAQs:", err.message || err);
+        }
+
         setFaqs([]);
       } finally {
         setLoading(false);
@@ -75,6 +86,8 @@ function FAQ() {
 
           {loading ? (
             <p>Loading FAQs...</p>
+          ) : faqError ? (
+            <p>{faqError}</p>
           ) : faqs.length === 0 ? (
             <p>No published FAQs at the moment.</p>
           ) : (
@@ -95,7 +108,7 @@ function FAQ() {
                   <span className={`icon ${openIndex === index ? "active" : ""}`}>
 
                     <span className={`symbol ${openIndex === index ? "minus" : "plus"}`}>
-                      {openIndex === index ? "−" : "+"}
+                      {openIndex === index ? "-" : "+"}
                     </span>
 
                   </span>
@@ -132,4 +145,4 @@ function FAQ() {
   );
 }
 
-export default FAQ;
+export default FAQ;

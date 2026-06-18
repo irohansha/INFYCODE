@@ -73,14 +73,39 @@ function Testimonals() {
 
   const [index, setIndex] = useState(original.length);
   const [isTransitioning, setIsTransitioning] = useState(true);
+  const [visibleCards, setVisibleCards] = useState(3);
   const trackRef = useRef(null);
+  const touchStartXRef = useRef(0);
+  const touchDeltaXRef = useRef(0);
+  const intervalRef = useRef(null);
+
+  useEffect(() => {
+    const updateVisibleCards = () => {
+      if (window.innerWidth <= 768) {
+        setVisibleCards(1);
+      } else if (window.innerWidth <= 1024) {
+        setVisibleCards(2);
+      } else {
+        setVisibleCards(3);
+      }
+    };
+
+    updateVisibleCards();
+    window.addEventListener("resize", updateVisibleCards);
+    return () => window.removeEventListener("resize", updateVisibleCards);
+  }, []);
 
   // Auto scroll
   useEffect(() => {
-    const interval = setInterval(() => {
+    intervalRef.current = window.setInterval(() => {
       next();
     }, 4000);
-    return () => clearInterval(interval);
+
+    return () => {
+      if (intervalRef.current) {
+        window.clearInterval(intervalRef.current);
+      }
+    };
   }, [index]);
 
   // Handle seamless reset
@@ -108,6 +133,37 @@ function Testimonals() {
     setIndex((prev) => prev - 1);
   };
 
+  const stopAutoScroll = () => {
+    if (intervalRef.current) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  const handleTouchStart = (event) => {
+    stopAutoScroll();
+    touchStartXRef.current = event.touches[0]?.clientX ?? 0;
+    touchDeltaXRef.current = 0;
+  };
+
+  const handleTouchMove = (event) => {
+    touchDeltaXRef.current = (event.touches[0]?.clientX ?? 0) - touchStartXRef.current;
+  };
+
+  const handleTouchEnd = () => {
+    if (Math.abs(touchDeltaXRef.current) < 42) {
+      return;
+    }
+
+    if (touchDeltaXRef.current < 0) {
+      next();
+    } else {
+      prev();
+    }
+  };
+
+  const activeIndex = index + Math.floor((visibleCards - 1) / 2);
+
   return (
     <section id="testimonials" className="testimonials">
       <div className="testimonials-bg-overlay"></div>
@@ -122,19 +178,28 @@ function Testimonals() {
           <span className="arrow-icon">❮</span>
         </button>
 
-        <div className="testimonial-viewport">
+        <div
+          className="testimonial-viewport"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
           <div
             ref={trackRef}
             className="testimonial-track"
             style={{
-              transform: `translateX(calc(-${index * (100 / 3)}%))`,
+              transform: `translateX(calc(-${index * (100 / visibleCards)}%))`,
               transition: isTransitioning ? "transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)" : "none"
             }}
           >
             {testimonials.map((t, i) => {
-              const isActive = i === index + 1; // Assuming 3 cards visible, center is index + 1
+              const isActive = i === activeIndex;
               return (
-                <div key={i} className={`testimonial-card ${isActive ? "active" : ""}`}>
+                <div
+                  key={i}
+                  className={`testimonial-card ${isActive ? "active" : ""}`}
+                  style={{ flexBasis: `${100 / visibleCards}%` }}
+                >
                   <div className="card-glass">
                     <div className="card-body">
                       <div className="stars">
@@ -149,6 +214,8 @@ function Testimonals() {
                         <img 
                           src={t.img} 
                           alt={t.name} 
+                          loading="lazy"
+                          decoding="async"
                           style={t.name === "Phani" ? { objectPosition: 'center 15%', transform: 'scale(1.4)' } : {}}
                         />
                       </div>

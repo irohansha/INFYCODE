@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, User, Phone } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, User, Phone, Sparkles, UserPlus, ArrowLeft } from 'lucide-react';
 import { adminRegister, verifyRegistrationOTP, resendRegistrationOTP } from '../../../services/api';
 import './adminAuth.css';
 import './ForgotPassword.css';
@@ -340,6 +340,7 @@ const AdminSignup = () => {
         {/* ── LEFT: Form ── */}
         <div className="admin-form-side admin-form-side--compact">
           <div className="admin-form-header">
+            <div className="admin-form-kicker">Create Account</div>
             <h1 className="admin-form-heading">Create Admin Account</h1>
             <p className="admin-form-sub" style={{ marginBottom: '20px' }}>
               Manage and monitor InfyCode platform
@@ -481,15 +482,27 @@ const AdminSignup = () => {
               ) : 'Create Account'}
             </button>
           </form>
+          <Link to="/" className="admin-home-link">
+            <ArrowLeft size={15} />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
         {/* ── RIGHT: Blue Panel ── */}
         <div className="admin-panel-side">
           <div className="admin-panel-content">
+            <div className="admin-panel-badge">
+              <UserPlus size={14} />
+              <span>Admin onboarding</span>
+            </div>
             <h2 className="admin-panel-heading">Welcome<br />Back!</h2>
             <p className="admin-panel-sub">
               Access the command center to oversee your platform's entire ecosystem.
             </p>
+            <div className="admin-panel-proof">
+              <div className="admin-panel-proof-pill"><Sparkles size={14} /> Cleaner account flow</div>
+              <div className="admin-panel-proof-pill"><UserPlus size={14} /> Verified setup</div>
+            </div>
             <Link 
               to="/admin/login" 
               className="admin-panel-btn"

@@ -1,13 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "./Loader.css";
 import logo from "../../assets/infycode-final-logo3.png";
-import bgImage from "../../assets/circuit-bg-final1.png";
 
 function Loader() {
   const [progress, setProgress] = useState(0);
+  const loaderStages = [
+    "Loading smarter learning",
+    "Preparing premium interface",
+    "Starting your Infycode journey",
+  ];
 
   useEffect(() => {
-    const duration = 2800; // Reach 100% in 2.8s to fit App.jsx's 3s timer
+    const duration = 2800;
     const interval = 30;
     const step = 100 / (duration / interval);
 
@@ -17,6 +21,7 @@ function Loader() {
           clearInterval(timer);
           return 100;
         }
+
         return Math.min(prev + step, 100);
       });
     }, interval);
@@ -24,92 +29,49 @@ function Loader() {
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    // Navigate only after reaching 100% and if we are on the landing page
-    if (progress === 100) {
-      const navTimer = setTimeout(() => {
-        if (window.location.pathname === "/") {
-          window.location.assign("/admin-dashboard/dashboard");
-        }
-      }, 200); // Small delay for visual completion
-      return () => clearTimeout(navTimer);
-    }
-  }, [progress]);
-
   return (
-    <div
-      className="loader-container"
-      style={{
-        backgroundImage: `url(${bgImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        position: "relative"
-      }}
-    >
+    <div className="loader-container">
+      <div className="loader-grid" />
+      <div className="loader-orb loader-orb-one" />
+      <div className="loader-orb loader-orb-two" />
+      <div className="loader-orb loader-orb-three" />
+      <div className="loader-streak loader-streak-one" />
+      <div className="loader-streak loader-streak-two" />
 
-      {/* Dark overlay */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          background: "rgba(0,0,0,0.55)",
-          zIndex: 1
-        }}
-      ></div>
+      <div className="loader-content">
+        <div className="loader-badge">Infycode</div>
 
-      {/* Firework / circles background */}
-      <div
-        className="fireworks"
-        style={{
-          filter: "brightness(2.5) drop-shadow(0 0 15px #ffffff) drop-shadow(0 0 30px #00ffff)",
-          zIndex: 2
-        }}
-      ></div>
-
-      <div
-        className="loader-content"
-        style={{
-          position: "relative",
-          zIndex: 3
-        }}
-      >
-
-        {/* Bright glowing logo */}
-        <img
-          src={logo}
-          alt="Infycode Logo"
-          className="loader-logo"
-          style={{
-            filter:
-              "brightness(1.5) contrast(1.3) drop-shadow(0 0 25px #ffffff) drop-shadow(0 0 50px #00eaff)",
-          }}
-        />
+        <div className="loader-stage">
+          <div className="loader-stage-pulse" />
+          <div className="loader-stage-ring loader-stage-ring-outer" />
+          <div className="loader-stage-ring loader-stage-ring-inner" />
+          <div className="loader-logo-shell">
+            <img src={logo} alt="Infycode Logo" className="loader-logo" />
+          </div>
+        </div>
 
         <h1 className="brand-name">INFYCODE</h1>
-        <p className="loader-tagline">Infinite Learning Solutions</p>
+        <p className="loader-tagline">
+          Premium learning, cleaner navigation, and a smoother experience across every screen.
+        </p>
 
-        <div
-          className="loading-bar"
-          style={{
-            filter: "brightness(2.5) drop-shadow(0 0 10px #ffffff)"
-          }}
-        >
-          <div 
-            className="loading-progress" 
-            style={{ width: `${progress}%` }}
-          ></div>
+        <div className="loader-status-card">
+          <div className="loader-status-row">
+            <span>{loaderStages[Math.min(Math.floor(progress / 34), loaderStages.length - 1)]}</span>
+            <span>{Math.round(progress)}%</span>
+          </div>
+
+          <div className="loading-bar">
+            <div className="loading-progress" style={{ width: `${progress}%` }} />
+          </div>
         </div>
 
-        <div className="percentage-text">
-          {Math.round(progress)}%
+        <div className="loader-points">
+          <span>Courses</span>
+          <span>Mentorship</span>
+          <span>Career growth</span>
         </div>
-
       </div>
-
     </div>
   );
 }

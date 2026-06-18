@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, ShieldCheck, Sparkles, ArrowLeft } from 'lucide-react';
 import { validateEmail } from '../utils/validation';
 import { trainerLogin } from '../../services/api';
 import '../styles/login.css';
@@ -70,10 +70,11 @@ const Login = () => {
 
         {/* ── LEFT: Branded Visual (centered) ── */}
         <div className="auth-image-section">
-          <img src="/mnt/data/a2b9b7ca-6bdc-4eb8-96f3-d8165e900f1f.png" alt="" className="auth-image" />
+          <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1400" alt="" className="auth-image" />
           <div className="auth-image-overlay" />
 
           <div className="auth-image-content">
+            <div className="auth-kicker">Trainer Workspace</div>
             <h2 className="auth-tagline">
               Empowering Trainers.
               <span>Building Futures.</span>
@@ -81,6 +82,10 @@ const Login = () => {
             <p className="auth-tagline-sub">
               Your all-in-one professional training management platform.
             </p>
+            <div className="auth-proof-row">
+              <div className="auth-proof-pill"><ShieldCheck size={15} /> Secure access</div>
+              <div className="auth-proof-pill"><Sparkles size={15} /> Live training ops</div>
+            </div>
 
             <div className="auth-stats">
               <div className="stat-pill">
@@ -102,6 +107,7 @@ const Login = () => {
         {/* ── RIGHT: Form ── */}
         <div className="auth-form-section">
           <div className="auth-header">
+            <div className="auth-form-kicker">Sign In</div>
             <h1>Welcome back!</h1>
             <p>Please login to continue your session.</p>
           </div>
@@ -199,6 +205,10 @@ const Login = () => {
               Create Account
             </Link>
           </div>
+          <Link to="/" className="auth-home-link">
+            <ArrowLeft size={15} />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
       </div>

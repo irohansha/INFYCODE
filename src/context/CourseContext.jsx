@@ -5,7 +5,7 @@
  * and external course-details pages always reflect the latest data.
  */
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getAllCourses } from '../services/api';
+import { getAllCourses, isApiUnavailableError } from '../services/api';
 
 const CourseContext = createContext();
 
@@ -18,8 +18,13 @@ export const useCourseContext = () => {
 export const CourseProvider = ({ children }) => {
   const [publishedCourses, setPublishedCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [coursesError, setCoursesError] = useState('');
 
-  const loadCourses = useCallback(async () => {
+  const loadCourses = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoadingCourses(true);
+    }
+
     try {
       const data = await getAllCourses();
       // Normalise: every admin course gets a `courseId` equal to its Firebase `id`
@@ -38,19 +43,51 @@ export const CourseProvider = ({ children }) => {
         startDate: c.startDate || 'Upcoming',
       }));
       setPublishedCourses(normalised);
+      setCoursesError('');
+      return true;
     } catch (err) {
-      console.error('[CourseContext] Failed to load courses:', err.message);
+      if (isApiUnavailableError(err)) {
+        setCoursesError('Courses are temporarily unavailable because the backend is not reachable.');
+      } else {
+        setCoursesError('We could not load courses right now. Please try again shortly.');
+      }
+
+      if (import.meta.env.DEV) {
+        console.warn('[CourseContext] Failed to load courses:', err.message);
+      }
+
+      return false;
     } finally {
       setLoadingCourses(false);
     }
   }, []);
 
   useEffect(() => {
-    loadCourses();
+    let isMounted = true;
+    let timeoutId;
+
+    const scheduleNextRefresh = async (delay) => {
+      timeoutId = window.setTimeout(async () => {
+        const success = await loadCourses({ silent: true });
+        if (!isMounted) return;
+        scheduleNextRefresh(success ? 60000 : 300000);
+      }, delay);
+    };
+
+    (async () => {
+      const success = await loadCourses();
+      if (!isMounted) return;
+      scheduleNextRefresh(success ? 60000 : 300000);
+    })();
+
+    return () => {
+      isMounted = false;
+      window.clearTimeout(timeoutId);
+    };
   }, [loadCourses]);
 
   return (
-    <CourseContext.Provider value={{ publishedCourses, loadingCourses, refreshCourses: loadCourses }}>
+    <CourseContext.Provider value={{ publishedCourses, loadingCourses, coursesError, refreshCourses: loadCourses }}>
       {children}
     </CourseContext.Provider>
   );

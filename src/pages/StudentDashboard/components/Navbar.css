@@ -1,5 +1,4 @@
 /* ================= STUDENT DASHBOARD TOPBAR ================= */
-@import url('https://fonts.googleapis.com/css2?family=Open Sans:wght@400;500;600;700;800&display=swap');
 
 .student-topbar {
   height: 70px;
@@ -26,6 +25,25 @@
   display: flex;
   align-items: center;
   gap: 2.5rem;
+}
+
+.student-sidebar-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid #dbeafe;
+  background: linear-gradient(135deg, #ffffff, #f8fbff);
+  color: #1e293b;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-sidebar-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.12);
 }
 
 .navbar-actions {
@@ -445,6 +463,9 @@
 }
 
 @media (max-width: 600px) {
+  .student-sidebar-toggle {
+    display: inline-flex;
+  }
 
   .navbar-banner-logo,
   .navbar-username,
@@ -454,5 +475,10 @@
 
   .student-topbar {
     padding: 0 1rem;
+  }
+
+  .nav-user-profile {
+    gap: 10px;
+    padding: 6px 10px;
   }
 }

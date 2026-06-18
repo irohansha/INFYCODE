@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { User } from 'lucide-react';
-import { useStudent } from '../../../context/StudentContext';
 import "./Sidebar.css";
 import icLogo from '../../../assets/infycode-final-logo4-1.png';
 
-const Sidebar = ({ externalShowLogoutModal, setExternalShowLogoutModal }) => {
+const Sidebar = ({ isOpen, onClose, externalShowLogoutModal, setExternalShowLogoutModal }) => {
   const navigate = useNavigate();
-  const { unreadQueryCount } = useStudent();
   const [internalShowLogoutModal, setInternalShowLogoutModal] = useState(false);
   const [logoutDest, setLogoutDest] = useState('/');
 
@@ -61,12 +59,12 @@ const Sidebar = ({ externalShowLogoutModal, setExternalShowLogoutModal }) => {
 
   return (
     <>
-      <aside className="student-sd-sidebar">
+      <aside className={`student-sd-sidebar ${isOpen ? 'open' : ''}`}>
 
         {/* BRAND */}
         <div
           className="student-sd-brand"
-          onClick={() => { setLogoutDest('/'); setInternalShowLogoutModal(true); }}
+          onClick={() => { onClose?.(); setLogoutDest('/'); setInternalShowLogoutModal(true); }}
         >
           <div className="brand-wrapper">
             <img src={icLogo} alt="Infycode Logo" className="logo" />
@@ -78,7 +76,7 @@ const Sidebar = ({ externalShowLogoutModal, setExternalShowLogoutModal }) => {
         </div>
 
         {/* USER CARD WITH DYNAMIC PHOTO */}
-        <div className="student-sd-user-card" onClick={() => navigate('/student-dashboard/profile')}>
+        <div className="student-sd-user-card" onClick={() => { onClose?.(); navigate('/student-dashboard/profile'); }}>
           <div className="student-sd-avatar-section">
             {user.profileImage ? (
               <img src={user.profileImage} alt="Profile" className="student-sd-mini-avatar" />
@@ -97,35 +95,20 @@ const Sidebar = ({ externalShowLogoutModal, setExternalShowLogoutModal }) => {
 
         {/* NAV */}
         <nav className="student-sd-nav">
-          {navItems.map((item, i) => {
-            const isTrainerConnect = item.label === "Trainer Connect";
-            return (
-              <NavLink key={i} to={item.to}
-                className={({ isActive }) => `student-sd-item ${isActive ? 'active' : ''}`}>
-                <div className="student-sd-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                  <span className="student-sd-text">{item.label}</span>
-                  {isTrainerConnect && unreadQueryCount > 0 && (
-                    <span className="student-sd-badge" style={{
-                      background: '#ef4444',
-                      color: 'white',
-                      borderRadius: '12px',
-                      padding: '2px 8px',
-                      fontSize: '11px',
-                      fontWeight: 'bold',
-                      marginLeft: '8px'
-                    }}>
-                      {unreadQueryCount}
-                    </span>
-                  )}
-                </div>
-              </NavLink>
-            );
-          })}
+          {navItems.map((item, i) => (
+            <NavLink key={i} to={item.to}
+              onClick={() => onClose?.()}
+              className={({ isActive }) => `student-sd-item ${isActive ? 'active' : ''}`}>
+              <div className="student-sd-box">
+                <span className="student-sd-text">{item.label}</span>
+              </div>
+            </NavLink>
+          ))}
         </nav>
 
         {/* FOOTER LOGOUT */}
         <div className="student-sd-footer">
-          <button className="student-sd-logout-btn" onClick={() => { setLogoutDest('/login'); setInternalShowLogoutModal(true); }}>
+          <button className="student-sd-logout-btn" onClick={() => { onClose?.(); setLogoutDest('/login'); setInternalShowLogoutModal(true); }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
               <polyline points="16 17 21 12 16 7" />

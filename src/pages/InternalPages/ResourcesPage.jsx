@@ -44,11 +44,8 @@ const ResourcesPage = () => {
         style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&q=80&w=1920)', position: 'relative' }}
       >
         <button 
-          className="fp-back-btn" 
+          className="modern-back-btn resources-back-btn"
           onClick={() => navigate(-1)}
-          style={{ position: 'absolute', top: '20px', left: '20px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.2)', color: '#fff', border: '1px solid rgba(255,255,255,0.4)', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', zIndex: 10, backdropFilter: 'blur(5px)', fontSize: '15px', fontWeight: '600', transition: 'background 0.3s' }}
-          onMouseEnter={(e) => e.target.style.background = 'rgba(255,255,255,0.3)'}
-          onMouseLeave={(e) => e.target.style.background = 'rgba(255,255,255,0.2)'}
         >
           <FiArrowLeft size={18} /> Back
         </button>
