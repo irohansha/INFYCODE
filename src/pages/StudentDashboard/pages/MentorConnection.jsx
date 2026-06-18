@@ -1,0 +1,375 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  MessageSquare,
+  Video,
+  ExternalLink,
+  Send,
+  MessageCircle,
+  Clock,
+  Calendar,
+  CheckCircle,
+  Eye
+} from 'lucide-react';
+import { getStudentBatchesAPI, createStudentQueryAPI, getStudentQueriesAPI } from '../../../services/api';
+import './MentorConnection.css';
+
+const MentorConnection = () => {
+  const [selected, setSelected] = useState(null); // Selected Trainer Index
+  const [solutionType, setSolutionType] = useState('chat'); // 'chat', 'editor', 'meet'
+
+  // Form States
+  const [description, setDescription] = useState('');
+
+  const fileInputRef = React.useRef(null);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [querySuccess, setQuerySuccess] = useState(false);
+  const [activeTicket, setActiveTicket] = useState(null);
+  const [myQueries, setMyQueries] = useState([]);
+  const [attachedFile, setAttachedFile] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+
+  const navigate = useNavigate();
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setAttachedFile(file);
+      alert(`File attached: ${file.name}`);
+    }
+  };
+
+  const triggerFileUpload = () => {
+    fileInputRef.current?.click();
+  };
+
+  const [mentors, setMentors] = useState([]);
+  const [loadingMentors, setLoadingMentors] = useState(true);
+
+  useEffect(() => {
+    const fetchTrainers = async () => {
+      try {
+        const response = await getStudentBatchesAPI();
+        if (response.success && response.batches) {
+          const trainerMap = {};
+
+          Object.entries(response.batches).forEach(([courseName, batchData]) => {
+            // Only display trainers for batches that have been started
+            const isStarted = batchData.status === 'started' || batchData.status === 'Active' || batchData.batchStatus === 'started' || batchData.batchStatus === 'Active';
+            if (!isStarted) return;
+
+            const t = batchData.trainer;
+            if (t && t.name) {
+              const tId = t.id || t.name;
+              if (!trainerMap[tId]) {
+                trainerMap[tId] = {
+                  id: tId,
+                  n: t.name,
+                  role: t.specialization || t.expertise || 'Expert Trainer',
+                  courses: [courseName],
+                  batchId: batchData.batchId,
+                  color: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6'][Object.keys(trainerMap).length % 4]
+                };
+              } else {
+                if (!trainerMap[tId].courses.includes(courseName)) {
+                  trainerMap[tId].courses.push(courseName);
+                }
+              }
+            }
+          });
+
+          setMentors(Object.values(trainerMap));
+        }
+      } catch (err) {
+        console.error("Error fetching trainers:", err);
+      } finally {
+        setLoadingMentors(false);
+      }
+    };
+    fetchTrainers();
+  }, []);
+
+
+
+
+  useEffect(() => {
+    const fetchMyQueries = async () => {
+      try {
+        const res = await getStudentQueriesAPI();
+        if (res.success) {
+          setMyQueries(res.queries);
+        }
+      } catch (e) {
+        console.error("Failed to fetch my queries", e);
+      }
+    };
+    fetchMyQueries();
+  }, [querySuccess]);
+
+  useEffect(() => {
+    if (selected !== null && mentors.length > 0 && myQueries.length > 0) {
+      const trainerName = mentors[selected].n;
+      const batchId = mentors[selected].batchId;
+      // myQueries is already sorted by newest first from backend
+      const latestQuery = myQueries.find(q => q.trainerName === trainerName && q.batchId === batchId);
+      setActiveTicket(latestQuery || null);
+    } else if (selected === null) {
+      setActiveTicket(null);
+    }
+  }, [selected, myQueries, mentors]);
+
+
+  const handleSubmitQuery = async (e) => {
+    if (e) e.preventDefault();
+
+    // Validation
+    if (solutionType === 'chat' && !description.trim()) return;
+    if (solutionType === 'meet' && !description.trim()) return;
+
+    setIsSubmitting(true);
+    try {
+      const payload = {
+        title: solutionType === 'meet' ? 'Meeting Request' : (description.substring(0, 40) || 'Query'),
+        text: description,
+        code: "",
+        type: solutionType,
+        trainerName: mentors[selected].n,
+        batchId: mentors[selected].batchId
+      };
+
+      const res = await createStudentQueryAPI(payload);
+      if (res.success) {
+        setQuerySuccess(true);
+        setToastVisible(true);
+        setTimeout(() => {
+          setToastVisible(false);
+          setQuerySuccess(false); // Reset to trigger list refresh
+        }, 3000);
+        
+        setDescription('');
+        setAttachedFile(null);
+      }
+    } catch (err) {
+      console.error("Failed to submit query", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+
+  const handleEditQuery = () => {
+    if (!activeTicket) return;
+    setIsEditing(true);
+    setDescription(activeTicket.description || '');
+    setSolutionType(activeTicket.solutionType);
+  };
+
+  if (selected === null) {
+    return (
+      <div className="mentor-viewport animate-fade-in">
+        <div className="mentor-top-header directory-header">
+          <div className="header-text-content">
+            <h1 className="mentor-top-title">Trainer Directory</h1>
+            <p className="mentor-top-subtitle">Browse profiles and connect with experts.</p>
+          </div>
+        </div>
+        <div className="mentor-directory-grid">
+          {loadingMentors ? (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#64748b', gridColumn: '1 / -1' }}>Loading assigned trainers...</div>
+          ) : mentors.length > 0 ? (
+            mentors.map((m, i) => (
+              <div className="dir-card-premium" key={i}>
+                <div className="dir-card-banner" style={{ background: `linear-gradient(135deg, ${m.color}e6, ${m.color})` }}></div>
+                <div className="dir-avatar-wrapper">
+                  <div className="dir-avatar-circle" style={{ color: m.color }}>{m.n[0]}</div>
+                </div>
+                <div className="dir-card-body">
+                  <div className="dir-title-section">
+                    <h2 className="dir-name">{m.n}</h2>
+                    <p className="dir-role" style={{ color: '#3b82f6', fontWeight: '600', marginTop: '4px' }}>
+                      {m.courses.join(', ')}
+                    </p>
+                  </div>
+                  <div className="dir-footer-section">
+                    <button className="dir-connect-action-btn" onClick={() => setSelected(i)}>
+                      <MessageCircle size={18} />
+                      <span>Raise Query</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#64748b', gridColumn: '1 / -1', background: '#fff', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+              No assigned trainers found. You need to be enrolled in an active batch.
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mentor-viewport animate-fade-in">
+      {/* Success Toast */}
+      {toastVisible && (
+        <div className="submission-toast">
+          <CheckCircle size={20} />
+          <span>Your query has been submitted successfully</span>
+        </div>
+      )}
+
+      {/* Hidden File Input */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: 'none' }}
+        onChange={handleFileUpload}
+      />
+
+      <div className="mentor-top-header clean-header">
+        <button className="circular-back-btn" onClick={() => setSelected(null)}>
+          <ArrowLeft size={20} />
+        </button>
+      </div>
+
+      <div className="mentor-chat-layout">
+        <div className="mentor-card-panel query-submission-panel">
+          <div className="mode-selection-row">
+            <button
+              className={`mode-card ${solutionType === 'chat' ? 'active' : ''}`}
+              onClick={() => { setSolutionType('chat'); setDescription(''); }}
+            >
+              <MessageSquare size={20} />
+              <span>Quick Chat</span>
+            </button>
+
+            <button
+              className={`mode-card ${solutionType === 'meet' ? 'active' : ''}`}
+              onClick={() => { setSolutionType('meet'); setDescription(''); }}
+            >
+              <Video size={20} />
+              <span>Google Meet</span>
+            </button>
+          </div>
+
+          <div className="dynamic-form-area">
+            {solutionType === 'chat' && (
+              <div className="chat-inline-interface animate-fade-in">
+                <div className="inline-input-group">
+                  <textarea
+                    className="minimal-chat-input"
+                    placeholder={`Describe your problem to ${mentors[selected].n}...`}
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                  />
+                  <div className="inline-actions">
+                    <div className="upload-section">
+                      <button className="dashed-upload-btn" onClick={triggerFileUpload}>
+                        <ExternalLink size={16} />
+                        <span>{attachedFile ? attachedFile.name : 'Upload PDF / Code'}</span>
+                      </button>
+                    </div>
+                    <button
+                      className="gradient-submit-btn"
+                      onClick={handleSubmitQuery}
+                      disabled={!description.trim() || isSubmitting}
+                    >
+                      {isSubmitting ? <span className="q-loader"></span> : <span>{isEditing ? 'Update Query' : 'Submit Query'}</span>}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+
+
+            {solutionType === 'meet' && (
+              <div className="meet-interface-upgraded animate-fade-in">
+                <div className="meet-card-body">
+                  <h4 className="meet-title">Request 1:1 Technical Session</h4>
+                  <textarea
+                    className="meet-textarea-premium"
+                    placeholder="What topics would you like to discuss in this meeting?"
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                  />
+                  <div className="meet-footer-actions">
+                    <button className="dashed-upload-btn" onClick={triggerFileUpload}>
+                      <ExternalLink size={16} />
+                      <span>{attachedFile ? attachedFile.name : 'Upload Agenda / Materials'}</span>
+                    </button>
+                    <button
+                      className="gradient-submit-btn"
+                      onClick={handleSubmitQuery}
+                      disabled={!description.trim() || isSubmitting}
+                    >
+                      {isSubmitting ? <span className="q-loader"></span> : <span>{isEditing ? 'Update Meeting' : 'Schedule Meeting'}</span>}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mentor-side-col">
+          <div className="mentor-card-panel premium-status-card">
+            <div className="premium-card-header">
+              <div className="trainer-avatar-container">
+                <div className="trainer-avatar-circle-premium" style={{ background: `linear-gradient(135deg, ${mentors[selected].color}, #3b82f6)` }}>
+                  {mentors[selected].n[0]}
+                </div>
+                <div className="online-status-dot"></div>
+              </div>
+              <h3 className="trainer-name-main">{mentors[selected].n}</h3>
+              <p className="trainer-role-sub">{mentors[selected].role}</p>
+            </div>
+
+            <div className="premium-info-list">
+              <div className="info-row-premium">
+                <span className="info-label-premium">Trainer Name</span>
+                <span className="info-val-premium">{mentors[selected].n}</span>
+              </div>
+              <div className="info-row-premium">
+                <span className="info-label-premium">Query Mode</span>
+                <span className="info-val-premium capitalize">{solutionType}</span>
+              </div>
+              <div className="info-row-premium">
+                <span className="info-label-premium">Query Status</span>
+                <span className={`status-badge-premium ${(activeTicket?.status || 'none').toLowerCase()}`}>
+                  {activeTicket?.status?.toLowerCase() === 'pending' ? 'Pending' : (activeTicket?.status?.toLowerCase() === 'solved' ? 'Solved' : 'No Active Query')}
+                </span>
+              </div>
+            </div>
+
+            {activeTicket?.status?.toLowerCase() === 'solved' && (
+              <button className="view-solution-premium-btn" onClick={() => navigate(`/student-dashboard/my-queries/${activeTicket.id}/solution`)}>
+                <Eye size={18} />
+                <span>View Solution</span>
+              </button>
+            )}
+
+            {activeTicket && activeTicket.status?.toLowerCase() === 'pending' && (
+              <div className="action-buttons-group">
+                <button className="edit-query-btn" onClick={handleEditQuery}>
+                  <MessageSquare size={18} />
+                  <span>Edit Query</span>
+                </button>
+                <button className="navigate-queries-btn" onClick={() => navigate('/student-dashboard/my-queries')}>
+                  <ExternalLink size={18} />
+                  <span>Go to My Queries</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MentorConnection;

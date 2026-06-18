@@ -1,0 +1,376 @@
+/* ================= ROOT ================= */
+
+:root {
+  --student-sd-bg: #1e1e2d;
+  /* Professional Dark Blue-Grey */
+  --student-sd-hover: rgba(255, 255, 255, 0.08);
+  --student-sd-active: #ffffff;
+  --student-sd-accent: #2563eb;
+  --student-sd-text: #ffffff;
+  --student-sd-text-muted: rgba(255, 255, 255, 0.6);
+  --student-sd-border: rgba(255, 255, 255, 0.08);
+}
+
+/* ================= SIDEBAR ================= */
+
+.student-sd-sidebar {
+  width: 280px;
+  min-width: 280px;
+  height: 100vh;
+  background: var(--student-sd-bg);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  z-index: 1001;
+  color: var(--student-sd-text);
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-right: 1px solid var(--student-sd-border);
+}
+
+/* ================= BRAND ================= */
+
+.student-sd-brand {
+  height: 100px;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.student-sd-brand:hover {
+  background: #f8fafc;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.logo {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.3s ease-in-out;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.logo-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #000000;
+  letter-spacing: -0.3px;
+  position: relative;
+  display: inline-block;
+  transition: color 0.3s ease;
+  margin-bottom: 2px;
+}
+
+/* Animated Underline */
+.logo-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0%;
+  height: 2px;
+  background: #2563eb;
+  transition: width 0.3s ease-in-out;
+}
+
+.logo-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #000000;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Brand Hover Micro-interactions */
+.brand-wrapper:hover .logo {
+  transform: scale(1.08);
+}
+
+.brand-wrapper:hover .logo-title {
+  color: #2563eb;
+}
+
+.brand-wrapper:hover .logo-title::after {
+  width: 100%;
+}
+
+/* ================= USER CARD (WITH PHOTO) ================= */
+
+.student-sd-user-card {
+  margin: 20px 16px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.student-sd-user-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+}
+
+.student-sd-avatar-section {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.student-sd-mini-avatar,
+.student-sd-mini-avatar-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f1f5f9;
+}
+
+.student-sd-mini-avatar-placeholder {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.student-sd-status-dot-mini {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  background: #10b981;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+}
+
+.student-sd-user-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.student-sd-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.student-sd-role {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-top: 1px;
+}
+
+/* ================= NAV ================= */
+
+.student-sd-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.student-sd-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.student-sd-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+.student-sd-item {
+  text-decoration: none;
+}
+
+.student-sd-box {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: 12px;
+  color: var(--student-sd-text-muted);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 600;
+}
+
+.student-sd-text {
+  font-size: 0.95rem;
+  letter-spacing: 0.2px;
+}
+
+.student-sd-box:hover {
+  background: var(--student-sd-hover);
+  color: #ffffff;
+  padding-left: 24px;
+}
+
+.student-sd-item.active .student-sd-box {
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  color: #ffffff;
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+  padding-left: 24px;
+}
+
+/* ================= FOOTER ================= */
+
+.student-sd-footer {
+  padding: 20px 20px;
+  border-top: 1px solid var(--student-sd-border);
+}
+
+.student-sd-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(252, 165, 165, 0.2);
+  background: transparent;
+  color: #fca5a5;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.student-sd-logout-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+/* ================= MODALS ================= */
+
+.sd-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.sd-modal-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.sd-modal-logout-icon {
+  margin-bottom: 24px;
+}
+
+.logout-icon-circle-red {
+  width: 72px;
+  height: 72px;
+  background: #fef2f2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.sd-modal-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.sd-modal-subtitle {
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 32px;
+}
+
+.sd-modal-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.sd-modal-cancel {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sd-modal-logout-red {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #ef4444;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);
+  font-family: inherit;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+  .student-sd-sidebar {
+    position: fixed;
+    left: -280px;
+  }
+
+  .student-sd-sidebar.open {
+    left: 0;
+  }
+}
